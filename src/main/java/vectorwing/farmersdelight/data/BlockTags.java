@@ -2,11 +2,11 @@ package vectorwing.farmersdelight.data;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagEntry;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
@@ -14,13 +14,12 @@ import vectorwing.farmersdelight.common.tag.CommonTags;
 import vectorwing.farmersdelight.common.tag.CompatibilityTags;
 import vectorwing.farmersdelight.common.tag.ModTags;
 
-import javax.annotation.Nullable;
 import java.util.concurrent.CompletableFuture;
 
 public class BlockTags extends BlockTagsProvider
 {
-	public BlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
-		super(output, lookupProvider, FarmersDelight.MODID, existingFileHelper);
+	public BlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+		super(output, lookupProvider, FarmersDelight.MODID);
 	}
 
 	@Override
@@ -112,9 +111,9 @@ public class BlockTags extends BlockTagsProvider
 			ModBlocks.SANDY_SHRUB.get());
 		tag(net.minecraft.tags.BlockTags.REPLACEABLE_BY_TREES).add(
 			ModBlocks.SANDY_SHRUB.get());
-		tag(net.minecraft.tags.BlockTags.BAMBOO_PLANTABLE_ON).add(
+		tag(net.minecraft.tags.BlockTags.SUPPORTS_BAMBOO).add(
 			ModBlocks.RICH_SOIL.get());
-		tag(net.minecraft.tags.BlockTags.MUSHROOM_GROW_BLOCK).add(
+		tag(net.minecraft.tags.BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT).add(
 			ModBlocks.ORGANIC_COMPOST.get(),
 			ModBlocks.RICH_SOIL.get());
 		tag(net.minecraft.tags.BlockTags.CROPS).add(
@@ -204,7 +203,7 @@ public class BlockTags extends BlockTagsProvider
 			ModBlocks.WILD_TOMATOES.get(),
 			ModBlocks.WILD_ONIONS.get()
 		);
-		tag(net.minecraft.tags.BlockTags.TALL_FLOWERS).add(ModBlocks.WILD_RICE.get());
+		tag(net.minecraft.tags.BlockTags.FLOWERS).add(ModBlocks.WILD_RICE.get());
 		tag(net.minecraft.tags.BlockTags.DIRT).add(
 			ModBlocks.RICH_SOIL.get());
 		tag(net.minecraft.tags.BlockTags.MAINTAINS_FARMLAND).add(
@@ -304,8 +303,8 @@ public class BlockTags extends BlockTagsProvider
 			.add(ModBlocks.BROWN_MUSHROOM_COLONY.get())
 			.add(ModBlocks.RED_MUSHROOM_COLONY.get());
 		tag(ModTags.Blocks.ROPES).add(ModBlocks.ROPE.get())
-			.addOptional(ResourceLocation.parse("quark:rope"))
-			.addOptional(ResourceLocation.parse("supplementaries:rope"));
+			.add(TagEntry.optionalElement(Identifier.parse("quark:rope")))
+			.add(TagEntry.optionalElement(Identifier.parse("supplementaries:rope")));
 		tag(ModTags.Blocks.TRAY_HEAT_SOURCES).add(
 				Blocks.LAVA)
 			.addTag(net.minecraft.tags.BlockTags.CAMPFIRES)
@@ -317,7 +316,7 @@ public class BlockTags extends BlockTagsProvider
 			.addTag(ModTags.Blocks.TRAY_HEAT_SOURCES);
 		tag(ModTags.Blocks.HEAT_CONDUCTORS).add(
 				Blocks.HOPPER)
-			.addOptional(ResourceLocation.parse("create:chute"));
+			.add(TagEntry.optionalElement(Identifier.parse("create:chute")));
 		tag(ModTags.Blocks.COMPOST_ACTIVATORS).add(
 				Blocks.BROWN_MUSHROOM,
 				Blocks.RED_MUSHROOM,
@@ -342,7 +341,7 @@ public class BlockTags extends BlockTagsProvider
 				ModBlocks.SANDY_SHRUB.get())
 			.addTag(ModTags.Blocks.MUSHROOM_COLONIES)
 			.addTag(ModTags.Blocks.WILD_CROPS)
-			.addTag(net.minecraft.tags.BlockTags.TALL_FLOWERS);
+			.addTag(Tags.Blocks.FLOWERS_TALL);
 		tag(ModTags.Blocks.MUSHROOM_COLONY_GROWABLE_ON).add(ModBlocks.RICH_SOIL.get());
 		tag(ModTags.Blocks.DROPS_CAKE_SLICE).add(
 			Blocks.CANDLE_CAKE,

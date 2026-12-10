@@ -1,10 +1,11 @@
 package vectorwing.farmersdelight.common.tag;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -74,6 +75,9 @@ public class ModTags
 
 	public static class Items
 	{
+		// Items which can be used to repair a Flint tool.
+		public static final TagKey<Item> FLINT_TOOL_MATERIALS = modItemTag("flint_tool_materials");
+
 		// Items which are compatible with the Backstabbing enchantment. Populated by #tools/knives.
 		public static final TagKey<Item> KNIFE_ENCHANTABLE = modItemTag("enchantable/knife");
 
@@ -132,16 +136,28 @@ public class ModTags
 		public static final TagKey<EntityType<?>> HORSE_FEED_TEMPTED = modEntityTag("horse_feed_tempted");
 	}
 
+	public static class MobEffects
+	{
+		// Effects which are immune to Hot Cocoa curing.
+		public static final TagKey<MobEffect> HOT_COCOA_IGNORED = modMobEffectTag("hot_cocoa_ignored");
+		// Effects which are immune to Milk Bottle curing.
+		public static final TagKey<MobEffect> MILK_BOTTLE_IGNORED = modMobEffectTag("milk_bottle_ignored");
+	}
+
 	private static TagKey<Item> modItemTag(String path) {
-		return ItemTags.create(ResourceLocation.fromNamespaceAndPath(FarmersDelight.MODID, path));
+		return ItemTags.create(Identifier.fromNamespaceAndPath(FarmersDelight.MODID, path));
 	}
 
 	private static TagKey<Block> modBlockTag(String path) {
-		return BlockTags.create(ResourceLocation.fromNamespaceAndPath(FarmersDelight.MODID, path));
+		return BlockTags.create(Identifier.fromNamespaceAndPath(FarmersDelight.MODID, path));
 	}
 
 	private static TagKey<EntityType<?>> modEntityTag(String path) {
-		return TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(FarmersDelight.MODID, path));
+		return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(FarmersDelight.MODID, path));
+	}
+
+	private static TagKey<MobEffect> modMobEffectTag(String path) {
+		return TagKey.create(Registries.MOB_EFFECT, Identifier.fromNamespaceAndPath(FarmersDelight.MODID, path));
 	}
 
 	/**
