@@ -1,12 +1,9 @@
 package vectorwing.farmersdelight.common.block.entity;
 
+import vectorwing.farmersdelight.common.block.entity.inventory.ItemStackInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -15,16 +12,12 @@ import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+
 import vectorwing.farmersdelight.common.block.SkilletBlock;
 import vectorwing.farmersdelight.common.registry.ModBlockEntityTypes;
 import vectorwing.farmersdelight.common.registry.ModItems;
@@ -37,7 +30,7 @@ import java.util.Optional;
 
 public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlockEntity, Clearable
 {
-	private final ItemStacksResourceHandler inventory = createHandler();
+	private final ItemStackInventory inventory = createHandler();
 	private int cookingTime;
 	private int cookingTimeTotal;
 
@@ -107,10 +100,7 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 						direction.getStepX() * 0.08F, 0.25F, direction.getStepZ() * 0.08F);
 
 				cookingTime = 0;
-				try (Transaction tx = Transaction.openRoot()) {
-					inventory.extract(0, inventory.getResource(0), 1, tx);
-					tx.commit();
-				}
+				inventory.extractItem(0, 1);
 			}
 		}
 	}
@@ -134,17 +124,17 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 	@Override
 	public void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
-		inventory.deserialize(input);
+		inventory.deserialize(input.childOrEmpty("Inventory"));
 		cookingTime = input.getInt("CookTime").orElse(0);
 		cookingTimeTotal = input.getInt("CookTimeTotal").orElse(0);
 		skilletStack = input.read("Skillet", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-		fireAspectLevel = ItemUtils.getValidatedEnchantmentLevel(Enchantments.FIRE_ASPECT, level.registryAccess(), skilletStack);
+		fireAspectLevel = ItemUtils.getValidatedEnchantmentLevel(Enchantments.FIRE_ASPECT, input.lookup(), skilletStack);
 	}
 
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
-		inventory.serialize(output);
+		inventory.serialize(output.child("Inventory"));
 		output.putInt("CookTime", cookingTime);
 		output.putInt("CookTimeTotal", cookingTimeTotal);
 		if (!skilletStack.isEmpty()) {
@@ -170,12 +160,7 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 				return addedStack;
 			}
 			boolean wasEmpty = getStoredStack().isEmpty();
-			ItemStack remainderStack;
-			try (Transaction tx = Transaction.openRoot()) {
-				int inserted = inventory.insert(0, ItemResource.of(addedStack), addedStack.count(), tx);
-				remainderStack = addedStack.copyWithCount(addedStack.count() - inserted);
-				tx.commit();
-			}
+			ItemStack remainderStack = inventory.insertItem(0, addedStack, false);
 			if (!ItemStack.matches(remainderStack, addedStack)) {
 				cookingTimeTotal = SkilletBlock.getSkilletCookingTime(recipe.get().value().cookingTime(), fireAspectLevel);
 				cookingTime = 0;
@@ -191,30 +176,23 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 	}
 
 	public ItemStack removeItem() {
-		ItemStack withdrawn;
-		try (Transaction tx = Transaction.openRoot()){
-			ItemResource content = inventory.getResource(0);
-			int amount = inventory.extract(content, getStoredStack().getMaxStackSize(), tx);
-			withdrawn = content.toStack(amount);
-			tx.commit();
-		}
-		return withdrawn;
+		return inventory.extractItem(0, getStoredStack().getMaxStackSize());
 	}
 
-	public ItemStacksResourceHandler getInventory() {
+	public ItemStackInventory getInventory() {
 		return inventory;
 	}
 
 	public ItemStack getStoredStack() {
-		return inventory.getResource(0).toStack(inventory.getAmountAsInt(0));
+		return inventory.getStackInSlot(0);
 	}
 
 	public boolean hasStoredStack() {
 		return !getStoredStack().isEmpty();
 	}
 
-	private ItemStacksResourceHandler createHandler() {
-		return new ItemStacksResourceHandler(0)
+	private ItemStackInventory createHandler() {
+		return new ItemStackInventory(1)
 		{
 			@Override
 			protected void onContentsChanged(int index, ItemStack previousContents) {
@@ -224,8 +202,11 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 	}
 
 	@Override
-	public void setRemoved() {
-		super.setRemoved();
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null) {
+			ItemUtils.dropItems(level, pos, inventory);
+		}
 	}
 
 	@Override

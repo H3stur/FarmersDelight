@@ -1,5 +1,7 @@
 package vectorwing.farmersdelight.common.block.entity;
 
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -12,10 +14,24 @@ public class HangingCanvasSignBlockEntity extends HangingSignBlockEntity
 {
 	public HangingCanvasSignBlockEntity(BlockPos pos, BlockState state) {
 		super(pos, state);
-		if (state.getBlock() instanceof CanvasSign canvasSign && canvasSign.isDarkBackground()) {
-			this.frontText = createDefaultSignText().setColor(DyeColor.WHITE);
-			this.backText = createDefaultSignText().setColor(DyeColor.WHITE);
+		this.applyDefaultTextColor();
+	}
+
+	/**
+	 * Blank text defaults to white on dark canvas, so it remains readable.
+	 */
+	private void applyDefaultTextColor() {
+		if (this.getBlockState().getBlock() instanceof CanvasSign canvasSign && canvasSign.isDarkBackground()) {
+			SignText whiteText = SignText.EMPTY.asMutable().setColor(DyeColor.WHITE).asImmutable();
+			if (this.frontText == SignText.EMPTY) this.frontText = whiteText;
+			if (this.backText == SignText.EMPTY) this.backText = whiteText;
 		}
+	}
+
+	@Override
+	protected void applyImplicitComponents(DataComponentGetter components) {
+		super.applyImplicitComponents(components);
+		this.applyDefaultTextColor();
 	}
 
 	@Override

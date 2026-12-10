@@ -1,16 +1,12 @@
 package vectorwing.farmersdelight.data.recipe;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ComparatorBlock;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
@@ -20,11 +16,10 @@ import vectorwing.farmersdelight.common.tag.CommonTags;
 import vectorwing.farmersdelight.data.builder.CookingPotRecipeBuilder;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 public class CookingRecipes
 {
-	public static HolderLookup.RegistryLookup<Item> ITEMS;
+	public static HolderGetter<Item> ITEMS;
 	public static final int FAST_COOKING = 100;      // 5 seconds
 	public static final int NORMAL_COOKING = 200;    // 10 seconds
 	public static final int SLOW_COOKING = 400;      // 20 seconds
@@ -33,8 +28,8 @@ public class CookingRecipes
 	public static final float MEDIUM_EXP = 1.0F;
 	public static final float LARGE_EXP = 2.0F;
 
-	public static void register(HolderLookup.Provider registries, RecipeOutput output) {
-		ITEMS = registries.lookupOrThrow(Registries.ITEM);
+	public static void register(HolderGetter<Item> items, RecipeOutput output) {
+		ITEMS = items;
 		cookMiscellaneous(output);
 		cookMinecraftSoups(output);
 		cookMeals(output);

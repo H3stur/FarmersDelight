@@ -2,7 +2,6 @@ package vectorwing.farmersdelight.common.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -43,8 +42,6 @@ import javax.annotation.Nullable;
 @SuppressWarnings("deprecation")
 public class BasketBlock extends BaseEntityBlock implements SimpleWaterloggedBlock
 {
-	public static final MapCodec<BasketBlock> CODEC = simpleCodec(BasketBlock::new);
-
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 	public static final BooleanProperty ENABLED = BlockStateProperties.ENABLED;
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -71,11 +68,6 @@ public class BasketBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
 	}
 
 	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() {
-		return CODEC;
-	}
-
-	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(FACING, ENABLED, WATERLOGGED);
 	}
@@ -95,12 +87,7 @@ public class BasketBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
 
 	@Override
 	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		if (level.getBlockEntity(pos) instanceof BasketBlockEntity basket) {
-			Containers.dropContents(level, pos, basket);
-			level.updateNeighbourForOutputSignal(pos, this);
-		}
-
-		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+		Containers.updateNeighboursAfterDestroy(state, level, pos);
 	}
 
 	@Override

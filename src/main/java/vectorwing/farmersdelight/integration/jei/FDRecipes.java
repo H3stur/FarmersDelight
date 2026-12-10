@@ -1,7 +1,6 @@
 package vectorwing.farmersdelight.integration.jei;
 
 import com.google.common.collect.Lists;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
@@ -50,18 +49,14 @@ public class FDRecipes
 		List<RecipeHolder<CraftingRecipe>> recipes = Lists.newArrayList();
 
 		addValidatedSpecialRecipe(recipes, "wheat_dough_from_water", "fd_dough",
-				NonNullList.of(
-						Ingredient.of(),
-						Ingredient.of(Items.WHEAT),
-						Ingredient.of(Items.WATER_BUCKET)
-				),
+				List.of(Ingredient.of(Items.WHEAT), Ingredient.of(Items.WATER_BUCKET)),
 				ModItems.WHEAT_DOUGH.get()
 		);
 
 		return recipes;
 	}
 
-	public void addValidatedSpecialRecipe(List<RecipeHolder<CraftingRecipe>> recipeList, String recipeId, String group, NonNullList<Ingredient> inputs, ItemLike output) {
+	public void addValidatedSpecialRecipe(List<RecipeHolder<CraftingRecipe>> recipeList, String recipeId, String group, List<Ingredient> inputs, ItemLike output) {
 		Optional<RecipeHolder<?>> specialRecipe = Optional.ofNullable(recipeMap.byKey(ResourceKey.create(Registries.RECIPE, RecipeUtils.FDLocation(recipeId))));
 
 		specialRecipe.ifPresent((recipe) -> {

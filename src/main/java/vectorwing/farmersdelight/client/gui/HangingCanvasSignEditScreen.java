@@ -3,41 +3,36 @@ package vectorwing.farmersdelight.client.gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.HangingSignEditScreen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import org.joml.Vector3f;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import org.joml.Vector3fc;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.block.state.CanvasSign;
 
 public class HangingCanvasSignEditScreen extends HangingSignEditScreen
 {
-	private static final Vector3f TEXT_SCALE = new Vector3f(0.9F, 0.9F, 0.9F);
+	private static final Vector3fc TEXT_SCALE = new Vector3f(0.9F, 0.9F, 0.9F);
 
-	protected DyeColor dye;
 	private final Identifier texture;
 
-	public HangingCanvasSignEditScreen(SignBlockEntity signBlockEntity, boolean isFrontText, boolean isTextFilteringEnabled) {
-		super(signBlockEntity, isFrontText, isTextFilteringEnabled);
-		Block block = signBlockEntity.getBlockState().getBlock();
-		if (block instanceof CanvasSign canvasSign) {
-			this.dye = canvasSign.getBackgroundColor();
-		}
-		String dyeName = dye != null ? "_" + dye.getName() : "";
-		this.texture = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "canvas" + dyeName + ".png").withPrefix("textures/gui/hanging_signs/");
+	public HangingCanvasSignEditScreen(SignBlockEntity sign, SignTextSlot slot, boolean shouldFilter) {
+		super(sign, slot, shouldFilter);
+		String dyeName = sign.getBlockState().getBlock() instanceof CanvasSign canvasSign && canvasSign.getBackgroundColor() != null
+			? "_" + canvasSign.getBackgroundColor().getName() : "";
+		this.texture = FarmersDelight.id("textures/gui/hanging_signs/canvas" + dyeName + ".png");
 	}
 
 	@Override
 	protected void extractSignBackground(GuiGraphicsExtractor graphics) {
 		graphics.pose().translate(0.0F, -13.0F);
-		graphics.pose().scale(4.5F, 4.5F);
+		graphics.pose().scale(MAGIC_BACKGROUND_SCALE, MAGIC_BACKGROUND_SCALE);
 		graphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, -8, -8, 0.0F, 0.0F, 16, 16, 16, 16);
 	}
 
 	@Override
-	protected Vector3f getSignTextScale() {
+	protected Vector3fc getSignTextScale() {
 		return TEXT_SCALE;
 	}
 }

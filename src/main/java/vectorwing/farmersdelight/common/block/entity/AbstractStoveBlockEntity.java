@@ -1,13 +1,12 @@
 package vectorwing.farmersdelight.common.block.entity;
 
-import com.mojang.logging.LogUtils;
+import vectorwing.farmersdelight.common.block.entity.inventory.ItemStackInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -18,13 +17,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec2;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import vectorwing.farmersdelight.FarmersDelight;
+
 import vectorwing.farmersdelight.common.block.AbstractStoveBlock;
 import vectorwing.farmersdelight.common.utility.ItemUtils;
 
@@ -35,7 +32,7 @@ import java.util.stream.Stream;
 
 public abstract class AbstractStoveBlockEntity extends BlockEntity implements Clearable
 {
-	private final ItemStacksResourceHandler items;
+	private final ItemStackInventory items;
 	private final int[] cookingProgress;
 	private final int[] cookingTime;
 	private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> quickRecipeLookup;
@@ -54,7 +51,7 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 
 	public abstract Vec2 getStoveItemOffset(int index);
 
-	public ItemStacksResourceHandler getItems() {
+	public ItemStackInventory getItems() {
 		return this.items;
 	}
 
@@ -62,7 +59,8 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
 
-		items.deserialize(input);
+		// Older versions stored items directly into the root tag
+		items.deserialize(input.child("Inventory").orElse(input));
 
 		Optional<int[]> maybeCookingTimes = input.getIntArray("CookingTimes");
 		if (maybeCookingTimes.isPresent()) {
@@ -80,7 +78,7 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
-		items.serialize(output);
+		items.serialize(output.child("Inventory"));
 		output.putIntArray("CookingTimes", this.cookingProgress);
 		output.putIntArray("CookingTotalTimes", this.cookingTime);
 	}
@@ -92,18 +90,7 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		CompoundTag tag = super.getUpdateTag(registries);
-
-		ProblemReporter.Collector reporter = new ProblemReporter.Collector(problemPath());
-		TagValueOutput valueOutput = TagValueOutput.createWithContext(reporter, registries);
-		items.serialize(valueOutput);
-		tag.put("inventory", valueOutput.buildResult());
-
-		if (!reporter.isEmpty()) {
-			FarmersDelight.LOGGER.warn("[{}] Serialization errors:\n{}", FarmersDelight.LOGGER.getName(), reporter.getTreeReport());
-		}
-
-		return tag;
+		return this.saveCustomOnly(registries);
 	}
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, AbstractStoveBlockEntity stoveEntity) {
@@ -127,7 +114,7 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 
 		boolean didChange = false;
 		for (int i = 0; i < this.items.size(); ++i) {
-			ItemStack ingredient = this.items.getResource(i).toStack(this.items.getAmountAsInt(i));
+			ItemStack ingredient = this.items.getStackInSlot(i);
 			if (ingredient.isEmpty()) continue;
 			didChange = true;
 
@@ -143,7 +130,7 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 			ItemUtils.spawnItemEntity(level, result.copy(),
 				worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
 				level.getRandom().nextGaussian() * (double) 0.01F, 0.1F, level.getRandom().nextGaussian() * (double) 0.01F);
-			this.items.set(i, ItemResource.EMPTY, 0);
+			this.items.setStackInSlot(i, ItemStack.EMPTY);
 			var state = this.getBlockState();
 			this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_ALL);
 			this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.worldPosition, GameEvent.Context.of(state));
@@ -188,8 +175,7 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 
 		this.cookingTime[emptySlotIndex] = recipe.value().cookingTime();
 		this.cookingProgress[emptySlotIndex] = 0;
-		ItemStack split = foodStackToPlace.split(1);
-		this.items.set(emptySlotIndex, ItemResource.of(split), split.count());
+		this.items.setStackInSlot(emptySlotIndex, foodStackToPlace.split(1));
 		var state = this.getBlockState();
 		this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_ALL);
 		this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.worldPosition, GameEvent.Context.of(entity, state));
@@ -235,14 +221,22 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 	}
 
 	public void clearContent() {
-		streamItems().forEach((stack) -> stack.setCount(0));
+		ItemUtils.clearItems(this.items);
 	}
 
-	private static ItemStacksResourceHandler createHandler(int slotCount) {
-		return new ItemStacksResourceHandler(slotCount)
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null) {
+			ItemUtils.dropItems(level, pos, items);
+		}
+	}
+
+	private static ItemStackInventory createHandler(int slotCount) {
+		return new ItemStackInventory(slotCount)
 		{
 			@Override
-			public int getCapacity(int slot, ItemResource resource) {
+			protected int getCapacity(int slot, ItemResource resource) {
 				return 1;
 			}
 		};

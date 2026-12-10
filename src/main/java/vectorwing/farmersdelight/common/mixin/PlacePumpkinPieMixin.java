@@ -1,5 +1,7 @@
 package vectorwing.farmersdelight.common.mixin;
 
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -23,13 +25,14 @@ public class PlacePumpkinPieMixin
 		if (!context.getItemInHand().is(Items.PUMPKIN_PIE))
 			return;
 
-		if (Configuration.ENABLE_PUMPKIN_PIE_SNEAK_TO_PLACE.get()) {
-			Player player = context.getPlayer();
-			if (player != null && player.isSecondaryUseActive()) {
-				cir.setReturnValue(ModItems.DEBUG_PUMPKIN_PIE.get().useOn(context));
-			}
-		} else {
-			cir.setReturnValue(ModItems.DEBUG_PUMPKIN_PIE.get().useOn(context));
+		Player player = context.getPlayer();
+		if (Configuration.ENABLE_PUMPKIN_PIE_SNEAK_TO_PLACE.get() && (player == null || !player.isSecondaryUseActive()))
+			return;
+
+		// Calling useOn() here would also attempt to consume the placeholder item.
+		InteractionResult result = ((BlockItem) ModItems.DEBUG_PUMPKIN_PIE.get()).place(new BlockPlaceContext(context));
+		if (result.consumesAction()) {
+			cir.setReturnValue(result);
 		}
 	}
 }

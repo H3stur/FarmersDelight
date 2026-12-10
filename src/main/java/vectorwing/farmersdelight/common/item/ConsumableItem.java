@@ -1,12 +1,9 @@
 package vectorwing.farmersdelight.common.item;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -54,34 +51,19 @@ public class ConsumableItem extends Item
 			this.affectConsumer(stack, level, consumer);
 		}
 
-		if (stack.get(DataComponents.FOOD) != null) {
-			super.finishUsingItem(stack, level, consumer);
-		} else {
-			Player player = consumer instanceof Player ? (Player) consumer : null;
-			if (player instanceof ServerPlayer) {
-				CriteriaTriggers.CONSUME_ITEM.trigger((ServerPlayer) player, stack);
-			}
-			if (player != null) {
-				player.awardStat(Stats.ITEM_USED.get(this));
-				if (!player.getAbilities().instabuild) {
-					stack.shrink(1);
-				}
-			}
-		}
-
+		// The remainder must be known beforehand, since the stack may become empty
 		ItemStackTemplate containerTemplate = stack.getCraftingRemainder();
+		super.finishUsingItem(stack, level, consumer);
 
 		if (containerTemplate != null) {
 			ItemStack containerStack = containerTemplate.create();
 			if (stack.isEmpty()) {
 				return containerStack;
-			} else {
-				if (consumer instanceof Player player && !((Player) consumer).getAbilities().instabuild) {
-					if (!player.getInventory().add(containerStack)) {
-						player.drop(containerStack, false);
-					}
+			}
+			if (consumer instanceof Player player && !player.getAbilities().instabuild) {
+				if (!player.getInventory().add(containerStack)) {
+					player.drop(containerStack, false, Prediction.SERVER_ONLY);
 				}
-				return stack;
 			}
 		}
 		return stack;

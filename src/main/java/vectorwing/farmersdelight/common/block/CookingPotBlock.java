@@ -1,6 +1,6 @@
 package vectorwing.farmersdelight.common.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.util.Prediction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -31,11 +31,9 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 import vectorwing.farmersdelight.common.block.state.CookingPotSupport;
@@ -50,8 +48,6 @@ import java.util.Optional;
 @SuppressWarnings("deprecation")
 public class CookingPotBlock extends Block implements SimpleWaterloggedBlock, EntityBlock
 {
-	public static final MapCodec<CookingPotBlock> CODEC = simpleCodec(CookingPotBlock::new);
-
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<CookingPotSupport> SUPPORT = EnumProperty.create("support", CookingPotSupport.class);
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -65,11 +61,6 @@ public class CookingPotBlock extends Block implements SimpleWaterloggedBlock, En
 	}
 
 	@Override
-	protected MapCodec<? extends Block> codec() {
-		return CODEC;
-	}
-
-	@Override
 	public InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult result) {
 		if (heldStack.isEmpty() && player.isShiftKeyDown()) {
 			level.setBlockAndUpdate(pos, state.setValue(SUPPORT, state.getValue(SUPPORT).equals(CookingPotSupport.HANDLE)
@@ -79,9 +70,9 @@ public class CookingPotBlock extends Block implements SimpleWaterloggedBlock, En
 			BlockEntity tileEntity = level.getBlockEntity(pos);
 			if (tileEntity instanceof CookingPotBlockEntity cookingPot) {
 				ItemStack servingStack = cookingPot.useHeldItemOnMeal(heldStack);
-				if (servingStack != ItemStack.EMPTY) {
+				if (!servingStack.isEmpty()) {
 					if (!player.getInventory().add(servingStack)) {
-						player.drop(servingStack, false);
+						player.drop(servingStack, false, Prediction.SERVER_ONLY);
 					}
 					level.playSound(null, pos, ModSounds.BLOCK_FOOD_TAKE_PORTION.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 				} else {
@@ -156,13 +147,7 @@ public class CookingPotBlock extends Block implements SimpleWaterloggedBlock, En
 
 	@Override
 	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		if (level.getBlockEntity(pos) instanceof CookingPotBlockEntity cookingPot) {
-			Containers.dropContents(level, pos, cookingPot.getDroppableInventory());
-			cookingPot.getUsedRecipesAndPopExperience(level, Vec3.atCenterOf(pos));
-			level.updateNeighbourForOutputSignal(pos, this);
-		}
-
-		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+		Containers.updateNeighboursAfterDestroy(state, level, pos);
 	}
 
 	@Override

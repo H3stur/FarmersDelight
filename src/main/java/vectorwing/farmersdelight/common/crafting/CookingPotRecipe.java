@@ -1,5 +1,6 @@
 package vectorwing.farmersdelight.common.crafting;
 
+import java.util.Objects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -22,7 +23,6 @@ import vectorwing.farmersdelight.common.registry.ModRecipeCategories;
 import vectorwing.farmersdelight.common.registry.ModRecipeSerializers;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,7 +54,7 @@ public class CookingPotRecipe implements Recipe<RecipeInput>
 	private final @Nullable ItemStackTemplate container;
 	private final float experience;
 	private final int cookTime;
-	private final PlacementInfo placementInfo;
+	private @Nullable PlacementInfo placementInfo;
 
 
 	public CookingPotRecipe(String group, @Nullable CookingPotRecipeBookTab tab, NonNullList<Ingredient> inputItems, ItemStackTemplate output, Optional<ItemStackTemplate> container, float experience, int cookTime) {
@@ -65,7 +65,6 @@ public class CookingPotRecipe implements Recipe<RecipeInput>
 		this.container = container.orElse(null);
 		this.experience = experience;
 		this.cookTime = cookTime;
-		this.placementInfo = PlacementInfo.create(inputItems);
 	}
 
 	@Nullable
@@ -78,7 +77,11 @@ public class CookingPotRecipe implements Recipe<RecipeInput>
 	}
 
 	public ItemStack getOutputContainer() {
-		return this.container.create();
+		if (this.container != null) {
+			return this.container.create();
+		}
+		ItemStackTemplate remainder = this.output.create().getCraftingRemainder();
+		return remainder != null ? remainder.create() : ItemStack.EMPTY;
 	}
 
 	public Optional<ItemStackTemplate> getContainerOverride() {
@@ -135,6 +138,10 @@ public class CookingPotRecipe implements Recipe<RecipeInput>
 
 	@Override
 	public PlacementInfo placementInfo() {
+		// Tags aren't bound yet when recipes are created
+		if (placementInfo == null) {
+			placementInfo = PlacementInfo.create(inputItems);
+		}
 		return placementInfo;
 	}
 
@@ -170,7 +177,7 @@ public class CookingPotRecipe implements Recipe<RecipeInput>
 		if (tab != that.tab) return false;
 		if (!inputItems.equals(that.inputItems)) return false;
 		if (!output.equals(that.output)) return false;
-		return container.equals(that.container);
+		return Objects.equals(container, that.container);
 	}
 
 	@Override
@@ -179,7 +186,7 @@ public class CookingPotRecipe implements Recipe<RecipeInput>
 		result = 31 * result + (getRecipeBookTab() != null ? getRecipeBookTab().hashCode() : 0);
 		result = 31 * result + inputItems.hashCode();
 		result = 31 * result + output.hashCode();
-		result = 31 * result + container.hashCode();
+		result = 31 * result + Objects.hashCode(container);
 		result = 31 * result + (getExperience() != 0.0f ? Float.floatToIntBits(getExperience()) : 0);
 		result = 31 * result + getCookTime();
 		return result;
@@ -187,13 +194,12 @@ public class CookingPotRecipe implements Recipe<RecipeInput>
 
 	private static class CodecHelpers
 	{
+		private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> INGREDIENTS_STREAM_CODEC = Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list());
+
 		private static CookingPotRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
 			String group = buffer.readUtf();
 			CookingPotRecipeBookTab tab = CookingPotRecipeBookTab.findByName(buffer.readUtf());
-			int i = buffer.readVarInt();
-			NonNullList<Ingredient> inputItems = NonNullList.withSize(i, Ingredient.of());
-
-			inputItems.replaceAll(ignored -> Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
+			NonNullList<Ingredient> inputItems = NonNullList.copyOf(INGREDIENTS_STREAM_CODEC.decode(buffer));
 
 			ItemStackTemplate output = ItemStackTemplate.STREAM_CODEC.decode(buffer);
 			Optional<ItemStackTemplate> container = ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC).decode(buffer);
@@ -205,11 +211,7 @@ public class CookingPotRecipe implements Recipe<RecipeInput>
 		private static void toNetwork(RegistryFriendlyByteBuf buffer, CookingPotRecipe recipe) {
 			buffer.writeUtf(recipe.group);
 			buffer.writeUtf(recipe.tab != null ? recipe.tab.toString() : "");
-			buffer.writeVarInt(recipe.inputItems.size());
-
-			for (Ingredient ingredient : recipe.inputItems) {
-				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
-			}
+			INGREDIENTS_STREAM_CODEC.encode(buffer, recipe.inputItems);
 
 			ItemStackTemplate.STREAM_CODEC.encode(buffer, recipe.output);
 			ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC).encode(buffer, Optional.ofNullable(recipe.container));

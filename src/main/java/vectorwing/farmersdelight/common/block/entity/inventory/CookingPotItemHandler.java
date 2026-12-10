@@ -41,7 +41,7 @@ public class CookingPotItemHandler implements ResourceHandler<ItemResource>
 
 	@Override
 	public boolean isValid(int index, ItemResource resource) {
-		return false;
+		return itemHandler.isValid(index, resource);
 	}
 
 	@Override

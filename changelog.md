@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.4 (26.3)
+
+### Updates
+- Ported to Minecraft 26.3, for NeoForge;
+- Fuel, compost and villager food values are now item components, instead of NeoForge datamaps;
+- Villager and Wandering Trader trades are now data-driven, under `data/farmersdelight/villager_trade`. Their config options still apply;
+- Canvas Signs now use baked block models. Their textures have moved to `textures/block`;
+- EMI and CraftTweaker integrations are disabled, until those mods update to this version;
+
 ## 1.3.4
 
 ### Fixes

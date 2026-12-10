@@ -1,9 +1,8 @@
 package vectorwing.farmersdelight.client.event;
 
+import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -11,11 +10,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.client.gui.CookingPotScreen;
@@ -28,20 +25,11 @@ import vectorwing.farmersdelight.common.registry.ModRecipeCategories;
 import vectorwing.farmersdelight.client.renderer.*;
 import vectorwing.farmersdelight.common.EnumParameters;
 import vectorwing.farmersdelight.common.block.entity.StoveBlockEntity;
-import vectorwing.farmersdelight.common.item.component.ItemStackWrapper;
 import vectorwing.farmersdelight.common.registry.*;
 
 @EventBusSubscriber(modid = FarmersDelight.MODID, value = Dist.CLIENT)
 public class ClientSetupEvents
 {
-	// TODO unnecessary? data component covers this.
-//	public static void init(final FMLClientSetupEvent event) {
-//
-//		event.enqueueWork(() -> ItemProperties.register(ModItems.SKILLET.get(), Identifier.withDefaultNamespace("cooking"),
-//			(stack, world, entity, s) -> stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT, ItemStackWrapper.EMPTY).getStack().isEmpty() ? 0 : 1)
-//		);
-//	}
-
 	@SubscribeEvent
 	public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
 		event.registerItem(new IClientItemExtensions()
@@ -54,11 +42,8 @@ public class ClientSetupEvents
 	}
 
 	@SubscribeEvent
-	public static void registerSpecialRenderers(RegisterSpecialModelRendererEvent event) {
-		event.register(
-			Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "skillet_special"),
-			SkilletItemRenderer.Unbaked.MAP_CODEC
-		);
+	public static void registerItemModels(RegisterItemModelsEvent event) {
+		event.register(SkilletItemRenderer.ID, SkilletItemRenderer.Unbaked.CODEC);
 	}
 
 	@SubscribeEvent

@@ -1,9 +1,10 @@
 package vectorwing.farmersdelight.common.item;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.world.item.crafting.RecipePropertySet;
+import net.minecraft.util.Prediction;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -117,11 +118,6 @@ public class SkilletItem extends BlockItem
 //		return true;
 //	}
 
-	@Override
-	public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-		stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
-	}
-
 	private static boolean isPlayerNearHeatSource(Player player, LevelReader level) {
 		if (player.isOnFire()) {
 			return true;
@@ -159,22 +155,29 @@ public class SkilletItem extends BlockItem
 				return InteractionResult.PASS;
 			}
 
-			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = getCookingRecipe(cookingStack, level);
-			if (recipe.isPresent()) {
-				if (player.isUnderWater()) {
-					player.sendOverlayMessage(TextUtils.item("skillet.underwater"));
-					return InteractionResult.PASS;
+			if (!level.recipeAccess().propertySet(RecipePropertySet.CAMPFIRE_INPUT).test(cookingStack)) {
+				if (level.isClientSide()) {
+					player.sendOverlayMessage(TextUtils.item("skillet.how_to_cook"));
 				}
-				ItemStack cookingStackCopy = cookingStack.copy();
-				ItemStack cookingStackUnit = cookingStackCopy.split(1);
-				skilletStack.set(ModDataComponents.SKILLET_INGREDIENT, new ItemStackWrapper(cookingStackUnit));
-				skilletStack.set(ModDataComponents.COOKING_TIME_LENGTH, recipe.get().value().cookingTime());
-				player.startUsingItem(hand);
-				player.setItemInHand(otherHand, cookingStackCopy);
-				return InteractionResult.CONSUME;
-			} else {
-				player.sendOverlayMessage(TextUtils.item("skillet.how_to_cook"));
+				return InteractionResult.PASS;
 			}
+			if (player.isUnderWater()) {
+				if (level.isClientSide()) {
+					player.sendOverlayMessage(TextUtils.item("skillet.underwater"));
+				}
+				return InteractionResult.PASS;
+			}
+
+			// Only the server knows the actual recipe. The client will start using the Skillet once it is synced.
+			getCookingRecipe(cookingStack, level).ifPresent((recipe) -> {
+				ItemStack remainingStack = cookingStack.copy();
+				ItemStack ingredientStack = remainingStack.split(1);
+				skilletStack.set(ModDataComponents.SKILLET_INGREDIENT, new ItemStackWrapper(ingredientStack));
+				skilletStack.set(ModDataComponents.COOKING_TIME_LENGTH, recipe.value().cookingTime());
+				player.startUsingItem(hand);
+				player.setItemInHand(otherHand, remainingStack);
+			});
+			return InteractionResult.CONSUME;
 		}
 		return InteractionResult.PASS;
 	}
@@ -192,7 +195,7 @@ public class SkilletItem extends BlockItem
 					//why does it need to play early? idk
 					//plays instantly right before it lands & on client only so its instant. cant be done in statement above as that might not run fo player as stack is sent when updated
 					level.playSound(player, entity, ModSounds.BLOCK_SKILLET_ADD_FOOD.get(), SoundSource.PLAYERS, 0.4F, level.getRandom().nextFloat() * 0.2F + 0.9F);
-				} else if (level.isClientSide() && level.getRandom().nextInt(50) == 0 && l < FLIP_TIME - 8 || l > FLIP_TIME - 3) {
+				} else if (level.isClientSide() && (level.getRandom().nextInt(50) == 0 && l < FLIP_TIME - 8 || l > FLIP_TIME - 3)) {
 					level.playSound(null, entity, ModSounds.BLOCK_SKILLET_SIZZLE.get(), SoundSource.PLAYERS, 0.4F, level.getRandom().nextFloat() * 0.2F + 0.9F);
 				}
 			} else if (level.isClientSide() && level.getRandom().nextInt(50) == 0) {
@@ -207,7 +210,7 @@ public class SkilletItem extends BlockItem
 			ItemStackWrapper storedStack = stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT, ItemStackWrapper.EMPTY);
 			if (!storedStack.getStack().isEmpty()) {
 				ItemStack cookingStack = storedStack.getStack();
-				player.getInventory().placeItemBackInInventory(cookingStack);
+				player.getInventory().placeItemBackInInventory(cookingStack, Prediction.PREDICTED);
 				stack.remove(ModDataComponents.SKILLET_INGREDIENT);
 				stack.remove(ModDataComponents.COOKING_TIME_LENGTH);
 				stack.remove(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get());
@@ -219,7 +222,7 @@ public class SkilletItem extends BlockItem
 
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-		if (entity instanceof Player player) {
+		if (entity instanceof Player player && !level.isClientSide()) {
 			ItemStackWrapper storedStack = stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT, ItemStackWrapper.EMPTY);
 			if (!storedStack.getStack().isEmpty()) {
 				ItemStack cookingStack = storedStack.getStack();
@@ -228,7 +231,7 @@ public class SkilletItem extends BlockItem
 				cookingRecipe.ifPresent((recipe) -> {
 					ItemStack resultStack = recipe.value().assemble(new SingleRecipeInput(cookingStack));
 					if (!player.getInventory().add(resultStack)) {
-						player.drop(resultStack, false);
+						player.drop(resultStack, false, Prediction.SERVER_ONLY);
 					}
 					if (player instanceof ServerPlayer) {
 						CriteriaTriggers.CONSUME_ITEM.trigger((ServerPlayer) player, stack);
@@ -273,13 +276,11 @@ public class SkilletItem extends BlockItem
 	}
 
 	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
-		super.updateCustomBlockEntityTag(pos, level, player, stack, state);
+	public void onBlockPlacedBy(BlockPlaceContext context, Level level, BlockPos pos, BlockState state, @Nullable Player placer, ItemStack stack) {
+		super.onBlockPlacedBy(context, level, pos, state, placer, stack);
 		if (level.getBlockEntity(pos) instanceof SkilletBlockEntity skillet) {
 			skillet.setSkilletItem(stack);
-			return true;
 		}
-		return false;
 	}
 
 	public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {

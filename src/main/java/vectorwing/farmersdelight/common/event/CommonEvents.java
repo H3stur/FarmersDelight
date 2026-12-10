@@ -13,7 +13,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import vectorwing.farmersdelight.FarmersDelight;
@@ -21,8 +20,6 @@ import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.FoodValues;
 import vectorwing.farmersdelight.common.network.payload.NaturalRegenerationGameRulePayload;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
-import vectorwing.farmersdelight.integration.jei.FDRecipeTypes;
-import vectorwing.farmersdelight.integration.jei.FDRecipes;
 
 @EventBusSubscriber(modid = FarmersDelight.MODID)
 public class CommonEvents

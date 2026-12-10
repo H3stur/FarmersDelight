@@ -1,5 +1,13 @@
 package vectorwing.farmersdelight.data;
 
+import net.minecraft.client.resources.model.sprite.Material;
+import vectorwing.farmersdelight.common.registry.ModBlocks;
+import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
+import net.minecraft.client.data.models.MultiVariant;
+import java.util.stream.Stream;
+import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.Holder;
 import com.google.common.collect.Sets;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -17,16 +25,14 @@ import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-import static net.minecraft.client.data.models.model.ModelTemplates.createItem;
 
 /**
  * Credits to Vazkii and team for some references on mass-reading blocks to datagen!
  */
 public class ItemModels extends ModelProvider
 {
-	public static final ModelTemplate MUG = createItem("item/mug", TextureSlot.LAYER0);
+	public static final ModelTemplate MUG = new ModelTemplate(Optional.of(FarmersDelight.id("item/mug")), Optional.empty(), TextureSlot.LAYER0);
 	private ItemModelGenerators itemModels;
-	private BlockModelGenerators blockModels;
 
 	public ItemModels(PackOutput output) {
 		super(output, FarmersDelight.MODID);
@@ -34,10 +40,14 @@ public class ItemModels extends ModelProvider
 
 	@Override
 	protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-		this.blockModels = blockModels;
 		this.itemModels = itemModels;
+		this.registerSigns(blockModels);
+
 		Set<Item> items = BuiltInRegistries.ITEM.stream().filter(i -> FarmersDelight.MODID.equals(BuiltInRegistries.ITEM.getKey(i).getNamespace()))
 				.collect(Collectors.toSet());
+
+		// Signs are registered along with their blocks
+		items.removeIf(i -> i instanceof BlockItem blockItem && blockItem.getBlock() instanceof SignBlock);
 
 		// Specific cases
 		items.remove(ModItems.SKILLET.get());
@@ -75,40 +85,6 @@ public class ItemModels extends ModelProvider
 				ModItems.FULL_TATAMI_MAT.get(),
 				ModItems.HALF_TATAMI_MAT.get(),
 				ModItems.ROPE.get(),
-				ModItems.CANVAS_SIGN.get(),
-				ModItems.HANGING_CANVAS_SIGN.get(),
-				ModItems.WHITE_CANVAS_SIGN.get(),
-				ModItems.WHITE_HANGING_CANVAS_SIGN.get(),
-				ModItems.ORANGE_CANVAS_SIGN.get(),
-				ModItems.ORANGE_HANGING_CANVAS_SIGN.get(),
-				ModItems.MAGENTA_CANVAS_SIGN.get(),
-				ModItems.MAGENTA_HANGING_CANVAS_SIGN.get(),
-				ModItems.LIGHT_BLUE_CANVAS_SIGN.get(),
-				ModItems.LIGHT_BLUE_HANGING_CANVAS_SIGN.get(),
-				ModItems.YELLOW_CANVAS_SIGN.get(),
-				ModItems.YELLOW_HANGING_CANVAS_SIGN.get(),
-				ModItems.LIME_CANVAS_SIGN.get(),
-				ModItems.LIME_HANGING_CANVAS_SIGN.get(),
-				ModItems.PINK_CANVAS_SIGN.get(),
-				ModItems.PINK_HANGING_CANVAS_SIGN.get(),
-				ModItems.GRAY_CANVAS_SIGN.get(),
-				ModItems.GRAY_HANGING_CANVAS_SIGN.get(),
-				ModItems.LIGHT_GRAY_CANVAS_SIGN.get(),
-				ModItems.LIGHT_GRAY_HANGING_CANVAS_SIGN.get(),
-				ModItems.CYAN_CANVAS_SIGN.get(),
-				ModItems.CYAN_HANGING_CANVAS_SIGN.get(),
-				ModItems.PURPLE_CANVAS_SIGN.get(),
-				ModItems.PURPLE_HANGING_CANVAS_SIGN.get(),
-				ModItems.BLUE_CANVAS_SIGN.get(),
-				ModItems.BLUE_HANGING_CANVAS_SIGN.get(),
-				ModItems.BROWN_CANVAS_SIGN.get(),
-				ModItems.BROWN_HANGING_CANVAS_SIGN.get(),
-				ModItems.GREEN_CANVAS_SIGN.get(),
-				ModItems.GREEN_HANGING_CANVAS_SIGN.get(),
-				ModItems.RED_CANVAS_SIGN.get(),
-				ModItems.RED_HANGING_CANVAS_SIGN.get(),
-				ModItems.BLACK_CANVAS_SIGN.get(),
-				ModItems.BLACK_HANGING_CANVAS_SIGN.get(),
 				ModItems.APPLE_PIE.get(),
 				ModItems.SWEET_BERRY_CHEESECAKE.get(),
 				ModItems.CHOCOLATE_PIE.get(),
@@ -158,24 +134,143 @@ public class ItemModels extends ModelProvider
 		items.forEach(item -> itemGeneratedModel(item, resourceItem(itemName(item))));
 	}
 
-	public void blockBasedModel(Item item, String suffix) {
-//		withExistingParent(itemName(item), resourceBlock(itemName(item) + suffix));
+	/**
+	 * Only signs have generated block models. Every other blockstate and block model is maintained by hand.
+	 */
+	@Override
+	protected Stream<? extends Holder<Block>> getKnownBlocks() {
+		return super.getKnownBlocks().filter((block) -> block.value() instanceof SignBlock);
 	}
 
-	public void blockBasedModel(Item item, Identifier block) {
-//		withExistingParent(itemName(item), block);
+	@Override
+	protected Stream<? extends Holder<Item>> getKnownItems() {
+		return super.getKnownItems().filter((item) -> item.value() != ModItems.SKILLET.get());
+	}
+
+	private void registerSigns(BlockModelGenerators generators) {
+		sign(generators, ModBlocks.CANVAS_SIGN.get(), ModBlocks.CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.HANGING_CANVAS_SIGN.get(), ModBlocks.HANGING_CANVAS_WALL_SIGN.get());
+
+		sign(generators, ModBlocks.WHITE_CANVAS_SIGN.get(), ModBlocks.WHITE_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.WHITE_HANGING_CANVAS_SIGN.get(), ModBlocks.WHITE_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.ORANGE_CANVAS_SIGN.get(), ModBlocks.ORANGE_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.ORANGE_HANGING_CANVAS_SIGN.get(), ModBlocks.ORANGE_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.MAGENTA_CANVAS_SIGN.get(), ModBlocks.MAGENTA_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.MAGENTA_HANGING_CANVAS_SIGN.get(), ModBlocks.MAGENTA_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.LIGHT_BLUE_CANVAS_SIGN.get(), ModBlocks.LIGHT_BLUE_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.LIGHT_BLUE_HANGING_CANVAS_SIGN.get(), ModBlocks.LIGHT_BLUE_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.YELLOW_CANVAS_SIGN.get(), ModBlocks.YELLOW_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.YELLOW_HANGING_CANVAS_SIGN.get(), ModBlocks.YELLOW_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.LIME_CANVAS_SIGN.get(), ModBlocks.LIME_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.LIME_HANGING_CANVAS_SIGN.get(), ModBlocks.LIME_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.PINK_CANVAS_SIGN.get(), ModBlocks.PINK_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.PINK_HANGING_CANVAS_SIGN.get(), ModBlocks.PINK_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.GRAY_CANVAS_SIGN.get(), ModBlocks.GRAY_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.GRAY_HANGING_CANVAS_SIGN.get(), ModBlocks.GRAY_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.LIGHT_GRAY_CANVAS_SIGN.get(), ModBlocks.LIGHT_GRAY_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.LIGHT_GRAY_HANGING_CANVAS_SIGN.get(), ModBlocks.LIGHT_GRAY_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.CYAN_CANVAS_SIGN.get(), ModBlocks.CYAN_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.CYAN_HANGING_CANVAS_SIGN.get(), ModBlocks.CYAN_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.PURPLE_CANVAS_SIGN.get(), ModBlocks.PURPLE_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.PURPLE_HANGING_CANVAS_SIGN.get(), ModBlocks.PURPLE_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.BLUE_CANVAS_SIGN.get(), ModBlocks.BLUE_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.BLUE_HANGING_CANVAS_SIGN.get(), ModBlocks.BLUE_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.BROWN_CANVAS_SIGN.get(), ModBlocks.BROWN_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.BROWN_HANGING_CANVAS_SIGN.get(), ModBlocks.BROWN_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.GREEN_CANVAS_SIGN.get(), ModBlocks.GREEN_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.GREEN_HANGING_CANVAS_SIGN.get(), ModBlocks.GREEN_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.RED_CANVAS_SIGN.get(), ModBlocks.RED_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.RED_HANGING_CANVAS_SIGN.get(), ModBlocks.RED_HANGING_CANVAS_WALL_SIGN.get());
+		sign(generators, ModBlocks.BLACK_CANVAS_SIGN.get(), ModBlocks.BLACK_CANVAS_WALL_SIGN.get());
+		hangingSign(generators, ModBlocks.BLACK_HANGING_CANVAS_SIGN.get(), ModBlocks.BLACK_HANGING_CANVAS_WALL_SIGN.get());
+	}
+
+	private static void sign(final BlockModelGenerators generators, final Block sign, final Block wallSign) {
+		TextureMapping mapping = new TextureMapping()
+			.put(TextureSlot.ALL, TextureMapping.getBlockTexture(sign))
+			.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(ModBlocks.TATAMI.get()));
+		MultiVariant standingRot0 = BlockModelGenerators.plainVariant(
+			ModelTemplates.SIGN_ROT_0.create(ModelLocationUtils.getModelLocation(sign, "_rot_0"), mapping, generators.modelOutput)
+		);
+		MultiVariant standingRot1 = BlockModelGenerators.plainVariant(
+			ModelTemplates.SIGN_ROT_1.create(ModelLocationUtils.getModelLocation(sign, "_rot_1"), mapping, generators.modelOutput)
+		);
+		MultiVariant standingRot2 = BlockModelGenerators.plainVariant(
+			ModelTemplates.SIGN_ROT_2.create(ModelLocationUtils.getModelLocation(sign, "_rot_2"), mapping, generators.modelOutput)
+		);
+		MultiVariant standingRot3 = BlockModelGenerators.plainVariant(
+			ModelTemplates.SIGN_ROT_3.create(ModelLocationUtils.getModelLocation(sign, "_rot_3"), mapping, generators.modelOutput)
+		);
+		generators.blockStateOutput.accept(BlockModelGenerators.createSign(sign, standingRot0, standingRot1, standingRot2, standingRot3));
+		MultiVariant wallModel = BlockModelGenerators.plainVariant(ModelTemplates.WALL_SIGN.create(wallSign, mapping, generators.modelOutput));
+		generators.blockStateOutput
+			.accept(MultiVariantGenerator.dispatch(wallSign, wallModel).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING_ALT));
+		generators.registerSimpleFlatItemModel(sign.asItem());
+	}
+
+	private static void hangingSign(final BlockModelGenerators generators, final Block hangingSign, final Block wallSign) {
+		TextureMapping mapping = new TextureMapping()
+			.put(TextureSlot.ALL, TextureMapping.getBlockTexture(hangingSign))
+			.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(ModBlocks.TATAMI.get()));
+		generators.blockStateOutput
+			.accept(
+				BlockModelGenerators.createHangingSign(
+					hangingSign,
+					BlockModelGenerators.plainVariant(
+						ModelTemplates.HANGING_SIGN_ROT_0.create(ModelLocationUtils.getModelLocation(hangingSign, "_rot_0"), mapping, generators.modelOutput)
+					),
+					BlockModelGenerators.plainVariant(
+						ModelTemplates.HANGING_SIGN_ROT_1.create(ModelLocationUtils.getModelLocation(hangingSign, "_rot_1"), mapping, generators.modelOutput)
+					),
+					BlockModelGenerators.plainVariant(
+						ModelTemplates.HANGING_SIGN_ROT_2.create(ModelLocationUtils.getModelLocation(hangingSign, "_rot_2"), mapping, generators.modelOutput)
+					),
+					BlockModelGenerators.plainVariant(
+						ModelTemplates.HANGING_SIGN_ROT_3.create(ModelLocationUtils.getModelLocation(hangingSign, "_rot_3"), mapping, generators.modelOutput)
+					),
+					BlockModelGenerators.plainVariant(
+						ModelTemplates.ATTACHED_HANGING_SIGN_ROT_0
+							.create(ModelLocationUtils.getModelLocation(hangingSign, "_attached_rot_0"), mapping, generators.modelOutput)
+					),
+					BlockModelGenerators.plainVariant(
+						ModelTemplates.ATTACHED_HANGING_SIGN_ROT_1
+							.create(ModelLocationUtils.getModelLocation(hangingSign, "_attached_rot_1"), mapping, generators.modelOutput)
+					),
+					BlockModelGenerators.plainVariant(
+						ModelTemplates.ATTACHED_HANGING_SIGN_ROT_2
+							.create(ModelLocationUtils.getModelLocation(hangingSign, "_attached_rot_2"), mapping, generators.modelOutput)
+					),
+					BlockModelGenerators.plainVariant(
+						ModelTemplates.ATTACHED_HANGING_SIGN_ROT_3
+							.create(ModelLocationUtils.getModelLocation(hangingSign, "_attached_rot_3"), mapping, generators.modelOutput)
+					)
+				)
+			);
+		MultiVariant wallModel = BlockModelGenerators.plainVariant(ModelTemplates.WALL_HANGING_SIGN.create(wallSign, mapping, generators.modelOutput));
+		generators.blockStateOutput
+			.accept(MultiVariantGenerator.dispatch(wallSign, wallModel).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING_ALT));
+		generators.registerSimpleFlatItemModel(hangingSign.asItem());
+	}
+
+	public void blockBasedModel(Item item, String suffix) {
+		itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(resourceBlock(itemName(item) + suffix)));
 	}
 
 	public void itemHandheldModel(Item item, Identifier texture) {
-		itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(ModelTemplates.FLAT_HANDHELD_ITEM.create(texture.withPrefix("item/"), TextureMapping.layer0(item), itemModels.modelOutput)));
+		layeredModel(item, ModelTemplates.FLAT_HANDHELD_ITEM, texture);
 	}
 
 	public void itemGeneratedModel(Item item, Identifier texture) {
-		itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(texture.withPrefix("item/"), TextureMapping.layer0(item), itemModels.modelOutput)));
+		layeredModel(item, ModelTemplates.FLAT_ITEM, texture);
 	}
 
 	public void itemMugModel(Item item, Identifier texture) {
-		itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(MUG.create(texture.withPrefix("item/"), TextureMapping.layer0(item), itemModels.modelOutput)));
+		layeredModel(item, MUG, texture);
+	}
+
+	private void layeredModel(Item item, ModelTemplate template, Identifier texture) {
+		Identifier model = template.create(resourceItem(itemName(item)), TextureMapping.layer0(new Material(texture)), itemModels.modelOutput);
+		itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(model));
 	}
 
 	private String itemName(Item item) {

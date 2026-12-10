@@ -1,7 +1,6 @@
 package vectorwing.farmersdelight.data.recipe;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -26,15 +25,23 @@ import vectorwing.farmersdelight.data.builder.CuttingBoardRecipeBuilder;
 
 public class CuttingRecipes
 {
-	public static Ingredient KNIVES = matchesTool(KnifeItem.KNIFE_DIG, CommonTags.Items.TOOLS_KNIFE);
-	public static Ingredient PICKAXES = matchesTool(ItemTags.PICKAXES);
-	public static Ingredient AXES = matchesTool(ItemTags.AXES);
-	public static Ingredient AXES_STRIP = matchesTool(ItemAbilities.AXE_STRIP, ItemTags.AXES);
-	public static Ingredient SHOVELS = matchesTool(ItemTags.SHOVELS);
-	public static Ingredient HOES = matchesTool(ItemTags.HOES);
-	public static Ingredient SHEARS = matchesTool(ItemAbilities.SHEARS_DIG, Tags.Items.TOOLS_SHEAR);
+	private static HolderGetter<Item> ITEMS;
+	private static Ingredient KNIVES;
+	private static Ingredient PICKAXES;
+	private static Ingredient AXES;
+	private static Ingredient SHOVELS;
+	private static Ingredient HOES;
+	private static Ingredient SHEARS;
 
-	public static void register(HolderLookup.Provider registries, RecipeOutput output) {
+	public static void register(HolderGetter<Item> items, RecipeOutput output) {
+		ITEMS = items;
+		KNIVES = matchesTool(KnifeItem.KNIFE_DIG, CommonTags.Items.TOOLS_KNIFE);
+		PICKAXES = matchesTool(ItemAbilities.PICKAXE_DIG, ItemTags.PICKAXES);
+		AXES = matchesTool(ItemAbilities.AXE_DIG, ItemTags.AXES);
+		SHOVELS = matchesTool(ItemAbilities.SHOVEL_DIG, ItemTags.SHOVELS);
+		HOES = matchesTool(ItemAbilities.HOE_DIG, ItemTags.HOES);
+		SHEARS = matchesTool(ItemAbilities.SHEARS_DIG, Tags.Items.TOOLS_SHEAR);
+
 		// Knife
 		cuttingAnimalItems(output);
 		cuttingVegetables(output);
@@ -91,7 +98,7 @@ public class CuttingRecipes
 				.saveToFD(output);
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.COOKED_MUTTON), KNIVES, ModItems.COOKED_MUTTON_CHOPS.get(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.INK_SAC), KNIVES, Items.BLACK_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.INK_SAC), KNIVES, Items.DYE.black(), 2)
 				.saveToFD(output);
 	}
 
@@ -112,7 +119,7 @@ public class CuttingRecipes
 	}
 
 	private static void cuttingFoods(RecipeOutput output) {
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(CommonTags.Items.FOODS_DOUGH)), KNIVES, ModItems.RAW_PASTA.get(), 1)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ITEMS.getOrThrow(CommonTags.Items.FOODS_DOUGH)), KNIVES, ModItems.RAW_PASTA.get(), 1)
 				.save(output, RecipeUtils.FDLocation("cutting/tag_dough"));
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ModItems.KELP_ROLL.get()), KNIVES, ModItems.KELP_ROLL_SLICE.get(), 3)
 				.saveToFD(output);
@@ -129,56 +136,56 @@ public class CuttingRecipes
 	}
 
 	private static void cuttingFlowers(RecipeOutput output) {
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.WITHER_ROSE), KNIVES, Items.BLACK_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.WITHER_ROSE), KNIVES, Items.DYE.black(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.CORNFLOWER), KNIVES, Items.BLUE_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.CORNFLOWER), KNIVES, Items.DYE.blue(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.BLUE_ORCHID), KNIVES, Items.LIGHT_BLUE_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.BLUE_ORCHID), KNIVES, Items.DYE.lightBlue(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.AZURE_BLUET), KNIVES, Items.LIGHT_GRAY_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.AZURE_BLUET), KNIVES, Items.DYE.lightGray(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.OXEYE_DAISY), KNIVES, Items.LIGHT_GRAY_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.OXEYE_DAISY), KNIVES, Items.DYE.lightGray(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.WHITE_TULIP), KNIVES, Items.LIGHT_GRAY_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.WHITE_TULIP), KNIVES, Items.DYE.lightGray(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.ALLIUM), KNIVES, Items.MAGENTA_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.ALLIUM), KNIVES, Items.DYE.magenta(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.ORANGE_TULIP), KNIVES, Items.ORANGE_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.ORANGE_TULIP), KNIVES, Items.DYE.orange(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.PINK_TULIP), KNIVES, Items.PINK_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.PINK_TULIP), KNIVES, Items.DYE.pink(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.RED_TULIP), KNIVES, Items.RED_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.RED_TULIP), KNIVES, Items.DYE.red(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.POPPY), KNIVES, Items.RED_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.POPPY), KNIVES, Items.DYE.red(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.LILY_OF_THE_VALLEY), KNIVES, Items.WHITE_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.LILY_OF_THE_VALLEY), KNIVES, Items.DYE.white(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.DANDELION), KNIVES, Items.YELLOW_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.DANDELION), KNIVES, Items.DYE.yellow(), 2)
 				.saveToFD(output);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.TORCHFLOWER), KNIVES, Items.ORANGE_DYE, 2)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.TORCHFLOWER), KNIVES, Items.DYE.orange(), 2)
 				.saveToFD(output);
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ModItems.WILD_BEETROOTS.get()), KNIVES, Items.BEETROOT_SEEDS, 1)
-				.addResult(Items.RED_DYE)
+				.addResult(Items.DYE.red())
 				.saveToFD(output);
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ModItems.WILD_CABBAGES.get()), KNIVES, ModItems.CABBAGE_SEEDS.get(), 1)
-				.addResultWithChance(Items.YELLOW_DYE, 0.5F, 2)
+				.addResultWithChance(Items.DYE.yellow(), 0.5F, 2)
 				.saveToFD(output);
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ModItems.WILD_CARROTS.get()), KNIVES, Items.CARROT, 1)
-				.addResultWithChance(Items.LIGHT_GRAY_DYE, 0.5F, 2)
+				.addResultWithChance(Items.DYE.lightGray(), 0.5F, 2)
 				.saveToFD(output);
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ModItems.WILD_ONIONS.get()), KNIVES, ModItems.ONION.get(), 1)
-				.addResult(Items.MAGENTA_DYE, 2)
-				.addResultWithChance(Items.LIME_DYE, 0.1F)
+				.addResult(Items.DYE.magenta(), 2)
+				.addResultWithChance(Items.DYE.lime(), 0.1F)
 				.saveToFD(output);
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ModItems.WILD_POTATOES.get()), KNIVES, Items.POTATO, 1)
-				.addResultWithChance(Items.PURPLE_DYE, 0.5F, 2)
+				.addResultWithChance(Items.DYE.purple(), 0.5F, 2)
 				.saveToFD(output);
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ModItems.WILD_RICE.get()), KNIVES, ModItems.RICE.get(), 1)
 				.addResultWithChance(ModItems.STRAW.get(), 0.5F)
 				.saveToFD(output);
 		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(ModItems.WILD_TOMATOES.get()), KNIVES, ModItems.TOMATO_SEEDS.get(), 1)
 				.addResultWithChance(ModItems.TOMATO.get(), 0.2F)
-				.addResultWithChance(Items.GREEN_DYE, 0.1F)
+				.addResultWithChance(Items.DYE.green(), 0.1F)
 				.saveToFD(output);
 	}
 
@@ -220,7 +227,7 @@ public class CuttingRecipes
 		stripLogForBark(output, Items.MANGROVE_WOOD, Items.STRIPPED_MANGROVE_WOOD);
 		stripLogForBark(output, Items.CHERRY_LOG, Items.STRIPPED_CHERRY_LOG);
 		stripLogForBark(output, Items.CHERRY_WOOD, Items.STRIPPED_CHERRY_WOOD);
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.BAMBOO_BLOCK), AXES_STRIP, Items.STRIPPED_BAMBOO_BLOCK)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(Items.BAMBOO_BLOCK), AXES, Items.STRIPPED_BAMBOO_BLOCK)
 				.addResult(ModItems.STRAW.get())
 				.addSound(SoundEvents.AXE_STRIP).saveToFD(output);
 		stripLogForBark(output, Items.CRIMSON_STEM, Items.STRIPPED_CRIMSON_STEM);
@@ -360,7 +367,7 @@ public class CuttingRecipes
 	 * Generates an axe-stripping recipe for the pair of given logs, with custom sound and a Tree Bark result attached.
 	 */
 	private static void stripLogForBark(RecipeOutput output, ItemLike log, ItemLike strippedLog) {
-		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(log), AXES_STRIP, strippedLog)
+		CuttingBoardRecipeBuilder.cuttingRecipe(Ingredient.of(log), AXES, strippedLog)
 				.addResult(ModItems.TREE_BARK.get())
 				.addSound(SoundEvents.AXE_STRIP)
 				.saveToFD(output);
@@ -371,7 +378,7 @@ public class CuttingRecipes
 	}
 
 	private static Ingredient matchesTool(TagKey<Item> fallbackTag) {
-		return Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(fallbackTag));
+		return Ingredient.of(ITEMS.getOrThrow(fallbackTag));
 	}
 
 	private static Identifier salvagingRecipe(String name) {

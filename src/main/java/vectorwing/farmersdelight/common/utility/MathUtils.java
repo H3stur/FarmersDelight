@@ -1,7 +1,6 @@
 package vectorwing.farmersdelight.common.utility;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -31,7 +30,7 @@ public class MathUtils
 
 			for (int j = 0; j < handler.size(); ++j) {
 				ItemResource resource = handler.getResource(j);
-				ItemStack stack = resource.toStack();
+				ItemStack stack = resource.toStack(handler.getAmountAsInt(j));
 				if (!stack.isEmpty()) {
 					f += (float) stack.getCount() / (float) Math.min(handler.getCapacityAsInt(j, resource), stack.getMaxStackSize());
 					++i;

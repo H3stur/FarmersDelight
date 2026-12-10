@@ -1,8 +1,8 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +36,6 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.Tags;
 import vectorwing.farmersdelight.common.block.entity.AbstractStoveBlockEntity;
 import vectorwing.farmersdelight.common.registry.ModDamageTypes;
-import vectorwing.farmersdelight.common.utility.ItemUtils;
 import vectorwing.farmersdelight.common.utility.MathUtils;
 
 import javax.annotation.Nullable;
@@ -62,10 +61,10 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 	public InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		if (state.getValue(LIT)) {
 			var extinguishResult = tryToExtinguish(heldStack, state, level, pos, player, hand, hit);
-			if (extinguishResult != InteractionResult.PASS) return extinguishResult;
+			if (extinguishResult != InteractionResult.TRY_WITH_EMPTY_HAND) return extinguishResult;
 		} else {
 			var igniteResult = tryToIgnite(heldStack, state, level, pos, player, hand, hit);
-			if (igniteResult != InteractionResult.PASS) return igniteResult;
+			if (igniteResult != InteractionResult.TRY_WITH_EMPTY_HAND) return igniteResult;
 		}
 
 		return tryToPlaceFoodItem(heldStack, state, level, pos, player, hand, hit);
@@ -94,7 +93,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 			return InteractionResult.SUCCESS;
 		}
 
-		return InteractionResult.PASS;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	protected InteractionResult tryToExtinguish(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
@@ -119,17 +118,20 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 			return InteractionResult.SUCCESS;
 		}
 
-		return InteractionResult.PASS;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	protected InteractionResult tryToPlaceFoodItem(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (isStoveTopCovered(level, pos, state)) return InteractionResult.PASS;
-		if (!(level.getBlockEntity(pos) instanceof AbstractStoveBlockEntity stoveEntity)) return InteractionResult.PASS;
-		if (!(level instanceof ServerLevel)) return InteractionResult.PASS;
+		if (isStoveTopCovered(level, pos, state)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+		if (!(level.getBlockEntity(pos) instanceof AbstractStoveBlockEntity stoveEntity)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+		if (level.isClientSide()) {
+			// The client doesn't know any recipes, but it does know which items can be cooked
+			boolean canCook = level.recipeAccess().propertySet(RecipePropertySet.CAMPFIRE_INPUT).test(heldStack);
+			return canCook ? InteractionResult.CONSUME : InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
 
 		var maybeRecipe = stoveEntity.getCookingRecipe(heldStack);
-		if (maybeRecipe.isEmpty()) return InteractionResult.PASS;
-		if (level.isClientSide()) return InteractionResult.CONSUME;
+		if (maybeRecipe.isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
 		boolean placeFoodSuccess = stoveEntity.placeFood(player, player.getAbilities().instabuild ? heldStack.copy() : heldStack, maybeRecipe.get());
 		if (!placeFoodSuccess) return InteractionResult.CONSUME;
 		level.playSound(null, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
@@ -182,14 +184,6 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 		if (entity.isSteppingCarefully()) return;
 		if (!(entity instanceof LivingEntity)) return;
 		entity.hurt(ModDamageTypes.getSimpleDamageSource(level, ModDamageTypes.STOVE_BURN), 1.0F);
-	}
-
-	@Override
-	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		if (level.getBlockEntity(pos) instanceof AbstractStoveBlockEntity stoveEntity) {
-			ItemUtils.dropItems(level, pos, stoveEntity.getItems());
-		}
-		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 	}
 
 	/**

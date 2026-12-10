@@ -1,6 +1,5 @@
 package vectorwing.farmersdelight.common.crafting.ingredient;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
@@ -14,13 +13,13 @@ import vectorwing.farmersdelight.common.registry.ModIngredientTypes;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Ingredient that checks if the given stack can perform a ItemAbility from Forge.
+ * Ingredient that checks if the given stack can perform a ItemAbility from NeoForge.
  */
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class ItemAbilityIngredient implements ICustomIngredient
 {
 	public static final MapCodec<ItemAbilityIngredient> CODEC = RecordCodecBuilder.mapCodec(inst ->
@@ -28,7 +27,8 @@ public class ItemAbilityIngredient implements ICustomIngredient
 			).apply(inst, ItemAbilityIngredient::new));
 
 	protected final ItemAbility itemAbility;
-	protected Stream<Holder<Item>> itemHolders;
+	@Nullable
+	protected List<Holder<Item>> itemHolders;
 
 	public ItemAbilityIngredient(ItemAbility itemAbility) {
 		this.itemAbility = itemAbility;
@@ -38,7 +38,8 @@ public class ItemAbilityIngredient implements ICustomIngredient
 		if (this.itemHolders == null) {
 			itemHolders = BuiltInRegistries.ITEM.stream()
 					.filter(item -> item.canPerformAction(new ItemStack(item), itemAbility))
-					.map(BuiltInRegistries.ITEM::wrapAsHolder);
+					.map(BuiltInRegistries.ITEM::wrapAsHolder)
+					.toList();
 		}
 	}
 
@@ -50,7 +51,7 @@ public class ItemAbilityIngredient implements ICustomIngredient
 	@Override
 	public Stream<Holder<Item>> items() {
 		dissolve();
-		return itemHolders;
+		return itemHolders.stream();
 	}
 
 	@Override

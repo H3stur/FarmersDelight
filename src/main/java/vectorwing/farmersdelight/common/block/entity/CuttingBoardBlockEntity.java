@@ -1,5 +1,6 @@
 package vectorwing.farmersdelight.common.block.entity;
 
+import vectorwing.farmersdelight.common.block.entity.inventory.ItemStackInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -18,10 +19,7 @@ import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -33,9 +31,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.block.CuttingBoardBlock;
 import vectorwing.farmersdelight.common.block.entity.inventory.RecipeWrapper;
@@ -56,7 +52,7 @@ import java.util.Optional;
 @EventBusSubscriber(modid = FarmersDelight.MODID)
 public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Clearable
 {
-	private final ItemStacksResourceHandler inventory;
+	private final ItemStackInventory inventory;
 	private final RecipeManager.CachedCheck<CuttingBoardRecipeInput, CuttingBoardRecipe> quickCheck;
 	private Identifier lastRecipeID;
 	private boolean isItemCarvingBoard;
@@ -81,14 +77,14 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Cleara
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
 		isItemCarvingBoard = input.getBooleanOr("IsItemCarved", false);
-		inventory.deserialize(input);
+		inventory.deserialize(input.childOrEmpty("Inventory"));
 	}
 
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
 		output.putBoolean("IsItemCarved", isItemCarvingBoard);
-		inventory.serialize(output);
+		inventory.serialize(output.child("Inventory"));
 	}
 
 	// TODO this might be weird on client
@@ -118,10 +114,7 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Cleara
 				spawnCuttingParticles(serverLevel, getBlockPos(), getStoredItem());
 			}
 			playProcessingSound(recipe.value().getSoundEvent().orElse(null), toolStack, getStoredItem());
-
-			Transaction transaction = Transaction.openRoot();
-			inventory.extract(inventory.getResource(0), 1, transaction);
-			transaction.commit();
+			inventory.extractItem(0, 1);
 
 			if (player instanceof ServerPlayer) {
 				ModAdvancements.USE_CUTTING_BOARD.get().trigger((ServerPlayer) player);
@@ -183,36 +176,21 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Cleara
 		if (isItemCarvingBoard || addedStack.isEmpty()) {
 			return false;
 		}
-		Transaction transaction = Transaction.openRoot();
-		int amount = inventory.insert(ItemResource.of(addedStack.copy()), 0, transaction);
-		transaction.close();
-		return amount != addedStack.getCount();
+		return inventory.insertItem(0, addedStack, true).getCount() != addedStack.getCount();
 	}
 
 	public ItemStack addItem(ItemStack addedStack) {
-		if (!isItemCarvingBoard) {
-			Transaction transaction = Transaction.openRoot();
-			int inserted = inventory.insert(ItemResource.of(addedStack.copy()), 0, transaction);
-			transaction.commit();
-			return addedStack.copyWithCount(addedStack.count() - inserted);
-		}
-		return addedStack;
+		return isItemCarvingBoard ? addedStack : inventory.insertItem(0, addedStack, false);
 	}
 
 	public ItemStack removeItem() {
 		isItemCarvingBoard = false;
-
-		Transaction transaction = Transaction.openRoot();
-		ItemResource type = inventory.getResource(0);
-		int amount = inventory.extract(type, getMaxStackSize(), transaction);
-		transaction.commit();
-
-		return type.toStack(amount);
+		return inventory.extractItem(0, getMaxStackSize());
 	}
 
 	public boolean carveToolOnBoard(ItemStack toolStack) {
 		if (toolStack.has(DataComponents.TOOL) || toolStack.getItem() instanceof TridentItem || toolStack.getItem() instanceof ShearsItem) {
-			if (addItem(toolStack) == ItemStack.EMPTY) {
+			if (addItem(toolStack).isEmpty()) {
 				isItemCarvingBoard = true;
 				return true;
 			}
@@ -220,12 +198,12 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Cleara
 		return false;
 	}
 
-	public ItemStacksResourceHandler getInventory() {
+	public ItemStackInventory getInventory() {
 		return inventory;
 	}
 
 	public ItemStack getStoredItem() {
-		return inventory.getResource(0).toStack();
+		return inventory.getStackInSlot(0);
 	}
 
 	public int getMaxStackSize() {
@@ -241,12 +219,15 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Cleara
 	}
 
 	@Override
-	public void setRemoved() {
-		super.setRemoved();
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null) {
+			ItemUtils.dropItems(level, pos, inventory);
+		}
 	}
 
-	private ItemStacksResourceHandler createHandler() {
-		return new ItemStacksResourceHandler(1)
+	private ItemStackInventory createHandler() {
+		return new ItemStackInventory(1)
 		{
 			@Override
 			protected void onContentsChanged(int index, ItemStack previousContents) {

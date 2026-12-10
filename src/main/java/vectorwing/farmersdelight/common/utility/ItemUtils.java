@@ -10,7 +10,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -43,12 +42,12 @@ public class ItemUtils
 
 	public static void dropItems(Level level, BlockPos pos, ResourceHandler<ItemResource> inventory) {
 		for (int slot = 0; slot < inventory.size(); slot++)
-			Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), inventory.getResource(slot).toStack());
+			Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), inventory.getResource(slot).toStack(inventory.getAmountAsInt(slot)));
 	}
 
 	public static void clearItems(ItemStacksResourceHandler inventory) {
 		for (int i = 0; i < inventory.size(); i++) {
-			inventory.set(i, ItemResource.of(ItemStack.EMPTY), 0);
+			inventory.set(i, ItemResource.EMPTY, 0);
 		}
 	}
 

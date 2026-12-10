@@ -19,7 +19,7 @@ public class BasketInvWrapper extends DelegatingResourceHandler<ItemResource>
 	public int insert(int index, ItemResource resource, int originalCount, TransactionContext transaction) {
 		boolean wasEmpty = basket.isEmpty();
 		int count = super.insert(index, resource, originalCount, transaction);
-		if (wasEmpty && originalCount > count) {
+		if (wasEmpty && count > 0) {
 			if (!basket.isOnCustomCooldown()) {
 				basket.setCooldown(8);
 			}

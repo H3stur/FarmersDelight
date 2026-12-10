@@ -35,7 +35,7 @@ public class FarmersDelight
 			modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 		}
 
-		modContainer.registerConfig(ModConfig.Type.COMMON, Configuration.COMMON_CONFIG);
+		modContainer.registerConfig(ModConfig.Type.LOCAL, Configuration.COMMON_CONFIG, MODID + "-common.toml");
 		modContainer.registerConfig(ModConfig.Type.CLIENT, Configuration.CLIENT_CONFIG);
 
 		ModSounds.SOUNDS.register(modEventBus);
@@ -61,6 +61,7 @@ public class FarmersDelight
 		ModAdvancements.TRIGGERS.register(modEventBus);
 		ModConsumeEffectTypes.CONSUME_EFFECTS.register(modEventBus);
 		ModRecipeCategories.RECIPE_BOOK_CATEGORIES.register(modEventBus);
+		ModRecipeDisplays.RECIPE_DISPLAYS.register(modEventBus);
 
 		RegistryAliases.addRegistryAliases();
 

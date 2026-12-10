@@ -1,10 +1,10 @@
 package vectorwing.farmersdelight.common.block.entity;
 
+import net.minecraft.world.Containers;
+import vectorwing.farmersdelight.common.block.entity.inventory.ItemStackInventory;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import it.unimi.dsi.fastutil.ints.IntImmutableList;
-import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -51,7 +51,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+
 import org.slf4j.Logger;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.block.CookingPotBlock;
@@ -69,7 +69,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.IntStream;
 
 import static java.util.Map.entry;
 
@@ -100,7 +99,7 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 		entry(Items.EXPERIENCE_BOTTLE, Items.GLASS_BOTTLE)
 	);
 
-	private final ItemStacksResourceHandler inventory;
+	private final ItemStackInventory inventory;
 	private final ResourceHandler<ItemResource> inputHandler;
 	private final ResourceHandler<ItemResource> outputHandler;
 
@@ -164,7 +163,6 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 		return cookingPotStack.getOrDefault(ModDataComponents.CONTAINER.get(), ItemStackWrapper.EMPTY).getStack();
 	}
 
-
 	@Override
 	public void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
@@ -190,7 +188,6 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 		output.store("RecipesUsed", RECIPES_USED_CODEC, usedRecipeTracker);
 	}
 
-
 	private void writeItems(ValueOutput output) {
 		super.saveAdditional(output);
 		output.storeNullable("Container", ItemStack.CODEC, mealContainerStack.isEmpty() ? null : mealContainerStack);
@@ -200,9 +197,9 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 	public void writeMeal(ValueOutput output) {
 		if (getMeal().isEmpty()) return;
 
-		ItemStacksResourceHandler drops = new ItemStacksResourceHandler(INVENTORY_SIZE);
+		ItemStackInventory drops = new ItemStackInventory(INVENTORY_SIZE);
 		for (int i = 0; i < INVENTORY_SIZE; ++i) {
-			drops.set(i, i == MEAL_DISPLAY_SLOT ? inventory.getResource(i) : ItemResource.EMPTY, inventory.getAmountFrom(inventory.getResource(i).toStack()));
+			drops.setStackInSlot(i, i == MEAL_DISPLAY_SLOT ? inventory.getStackInSlot(i) : ItemStack.EMPTY);
 		}
 		if (customName != null) {
 			output.storeNullable("CustomName", ComponentSerialization.CODEC, customName);
@@ -247,7 +244,6 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 			cookingPot.inventoryChanged();
 		}
 	}
-
 
 	public static void animationTick(Level level, BlockPos pos, BlockState state, CookingPotBlockEntity cookingPot) {
 		if (cookingPot.isHeated(level, pos)) {
@@ -299,7 +295,7 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 			if (resultStack.isEmpty()) {
 				return false;
 			} else {
-				ItemStack storedMealStack = inventory.getResource(MEAL_DISPLAY_SLOT).toStack();
+				ItemStack storedMealStack = inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
 				if (storedMealStack.isEmpty()) {
 					return true;
 				} else if (!ItemStack.isSameItemSameComponents(storedMealStack, resultStack)) {
@@ -327,23 +323,23 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 		cookTime = 0;
 		mealContainerStack = recipe.value().getOutputContainer();
 		ItemStack resultStack = recipe.value().assemble(new RecipeWrapper(inventory));
-		ItemStack storedMealStack = inventory.getResource(MEAL_DISPLAY_SLOT).toStack();
+		ItemStack storedMealStack = inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
 		if (storedMealStack.isEmpty()) {
-			inventory.set(MEAL_DISPLAY_SLOT, ItemResource.of(resultStack.copy()), resultStack.copy().getCount());
+			inventory.setStackInSlot(MEAL_DISPLAY_SLOT, resultStack);
 		} else if (ItemStack.isSameItemSameComponents(storedMealStack, resultStack)) {
 			storedMealStack.grow(resultStack.getCount());
+			inventory.setStackInSlot(MEAL_DISPLAY_SLOT, storedMealStack);
 		}
 		cookingPot.setRecipeUsed(recipe);
 
 		for (int i = 0; i < MEAL_DISPLAY_SLOT; ++i) {
-			ItemStack slotStack = inventory.getResource(i).toStack();
+			ItemStack slotStack = inventory.getStackInSlot(i);
 			if (slotStack.getCraftingRemainder() != null) {
 				ejectIngredientRemainder(slotStack.getCraftingRemainder().create());
 			} else if (INGREDIENT_REMAINDER_OVERRIDES.containsKey(slotStack.getItem())) {
 				ejectIngredientRemainder(INGREDIENT_REMAINDER_OVERRIDES.get(slotStack.getItem()).getDefaultInstance());
 			}
-			if (!slotStack.isEmpty())
-				slotStack.shrink(1);
+			inventory.extractItem(i, 1);
 		}
 		return true;
 	}
@@ -408,62 +404,64 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 		return this.isHeated(level, worldPosition);
 	}
 
-	public ItemStacksResourceHandler getInventory() {
+	public ItemStackInventory getInventory() {
 		return inventory;
 	}
 
 	public ItemStack getMeal() {
-		return inventory.getResource(MEAL_DISPLAY_SLOT).toStack();
+		return inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
 	}
 
 	public NonNullList<ItemStack> getDroppableInventory() {
 		NonNullList<ItemStack> drops = NonNullList.create();
 		for (int i = 0; i < INVENTORY_SIZE; ++i) {
 			if (i != MEAL_DISPLAY_SLOT) {
-				drops.add(inventory.getResource(i).toStack());
+				drops.add(inventory.getStackInSlot(i));
 			}
 		}
 		return drops;
 	}
 
 	private void moveMealToOutput() {
-		ItemStack mealStack = inventory.getResource(MEAL_DISPLAY_SLOT).toStack();
-		ItemStack outputStack = inventory.getResource(OUTPUT_SLOT).toStack();
-		int mealCount = Math.min(mealStack.getCount(), mealStack.getMaxStackSize() - outputStack.getCount());
-		if (outputStack.isEmpty()) {
-			ItemStack split = mealStack.split(mealCount);
-			inventory.set(OUTPUT_SLOT, ItemResource.of(split), split.count());
-		} else if (ItemStack.isSameItemSameComponents(mealStack, outputStack)) {
-			mealStack.shrink(mealCount);
-			outputStack.grow(mealCount);
-		}
+		ItemStack outputStack = inventory.getStackInSlot(OUTPUT_SLOT);
+		serveToOutput(getMeal().getMaxStackSize() - outputStack.getCount());
 	}
 
 	private void useStoredContainersOnMeal() {
-		ItemStack mealStack = inventory.getResource(MEAL_DISPLAY_SLOT).toStack();
-		ItemStack containerInputStack = inventory.getResource(CONTAINER_SLOT).toStack();
-		ItemStack outputStack = inventory.getResource(OUTPUT_SLOT).toStack();
+		ItemStack containerInputStack = inventory.getStackInSlot(CONTAINER_SLOT);
+		ItemStack outputStack = inventory.getStackInSlot(OUTPUT_SLOT);
 
 		if (isContainerValid(containerInputStack) && outputStack.getCount() < outputStack.getMaxStackSize()) {
-			int smallerStackCount = Math.min(mealStack.getCount(), containerInputStack.getCount());
-			int mealCount = Math.min(smallerStackCount, mealStack.getMaxStackSize() - outputStack.getCount());
-			if (outputStack.isEmpty()) {
-				containerInputStack.shrink(mealCount);
-				ItemStack split = mealStack.split(mealCount);
-				inventory.set(OUTPUT_SLOT, ItemResource.of(split), split.count());
-			} else if (ItemStack.isSameItemSameComponents(outputStack, mealStack)) {
-				mealStack.shrink(mealCount);
-				containerInputStack.shrink(mealCount);
-				outputStack.grow(mealCount);
-			}
+			int mealCount = Math.min(containerInputStack.getCount(), getMeal().getMaxStackSize() - outputStack.getCount());
+			inventory.extractItem(CONTAINER_SLOT, serveToOutput(mealCount));
 		}
+	}
+
+	/**
+	 * Moves servings from the meal display to the output slot, as long as both hold the same item.
+	 *
+	 * @return The amount of servings moved.
+	 */
+	private int serveToOutput(int amount) {
+		ItemStack mealStack = getMeal();
+		ItemStack outputStack = inventory.getStackInSlot(OUTPUT_SLOT);
+		if (!outputStack.isEmpty() && !ItemStack.isSameItemSameComponents(mealStack, outputStack)) {
+			return 0;
+		}
+
+		ItemStack servedStack = inventory.extractItem(MEAL_DISPLAY_SLOT, amount);
+		if (!servedStack.isEmpty()) {
+			inventory.setStackInSlot(OUTPUT_SLOT, servedStack.copyWithCount(servedStack.getCount() + outputStack.getCount()));
+		}
+		return servedStack.getCount();
 	}
 
 	public ItemStack useHeldItemOnMeal(ItemStack container) {
 		if (isContainerValid(container) && !getMeal().isEmpty()) {
 			container.shrink(1);
+			ItemStack servedStack = inventory.extractItem(MEAL_DISPLAY_SLOT, 1);
 			inventoryChanged();
-			return getMeal().split(1);
+			return servedStack;
 		}
 		return ItemStack.EMPTY;
 	}
@@ -500,8 +498,12 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 	}
 
 	@Override
-	public void setRemoved() {
-		super.setRemoved();
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level instanceof ServerLevel serverLevel) {
+			Containers.dropContents(serverLevel, pos, getDroppableInventory());
+			getUsedRecipesAndPopExperience(serverLevel, Vec3.atCenterOf(pos));
+		}
 	}
 
 	@Override
@@ -520,7 +522,7 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 		super.applyImplicitComponents(componentInput);
 		this.customName = componentInput.get(DataComponents.CUSTOM_NAME);
 		ItemStack stack = componentInput.getOrDefault(ModDataComponents.MEAL, ItemStackWrapper.EMPTY).getStack();
-		getInventory().set(MEAL_DISPLAY_SLOT, ItemResource.of(stack), stack.count());
+		getInventory().setStackInSlot(MEAL_DISPLAY_SLOT, stack);
 		this.mealContainerStack = componentInput.getOrDefault(ModDataComponents.CONTAINER, ItemStackWrapper.EMPTY).getStack();
 	}
 
@@ -536,15 +538,15 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 		}
 	}
 
-	private ItemStacksResourceHandler createHandler() {
-		return new ItemStacksResourceHandler(INVENTORY_SIZE)
+	private ItemStackInventory createHandler() {
+		return new ItemStackInventory(INVENTORY_SIZE)
 		{
 			@Override
-			public int getCapacityAsInt(int index, ItemResource resource) {
+			protected int getCapacity(int index, ItemResource resource) {
 				if (index == MEAL_DISPLAY_SLOT) {
-					return Math.max(64, resource.getMaxStackSize());
+					return resource.isEmpty() ? Item.DEFAULT_MAX_STACK_SIZE : Math.max(Item.DEFAULT_MAX_STACK_SIZE, resource.getMaxStackSize());
 				}
-				return super.getCapacityAsInt(index, resource);
+				return super.getCapacity(index, resource);
 			}
 
 			@Override

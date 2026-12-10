@@ -2,7 +2,6 @@ package vectorwing.farmersdelight.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -53,10 +52,10 @@ public class SkilletRenderer implements BlockEntityRenderer<SkilletBlockEntity, 
 
 				// Rotate item to face the skillet's front side
 				float degrees = -state.direction.toYRot();
-				poseStack.mulPose(Axis.YP.rotationDegrees(degrees));
+				poseStack.rotate(Axis.YP.rotationDegrees(degrees));
 
 				// Rotate item flat on the skillet. Use X and Y from now on
-				poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+				poseStack.rotate(Axis.XP.rotationDegrees(90.0F));
 
 				// Resize the items
 				poseStack.scale(0.5F, 0.5F, 0.5F);

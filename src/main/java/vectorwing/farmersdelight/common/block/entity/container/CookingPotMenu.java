@@ -1,5 +1,9 @@
 package vectorwing.farmersdelight.common.block.entity.container;
 
+import java.util.List;
+import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
+import vectorwing.farmersdelight.common.block.entity.inventory.RecipeWrapper;
+import net.minecraft.recipebook.ServerPlaceRecipe;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
@@ -12,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.SlotItemHandler;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import vectorwing.farmersdelight.FarmersDelight;
@@ -25,7 +28,7 @@ import java.util.Objects;
 
 public class CookingPotMenu extends RecipeBookMenu
 {
-	public static final Identifier EMPTY_CONTAINER_SLOT_BOWL = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "item/empty_container_slot_bowl");
+	public static final Identifier EMPTY_CONTAINER_SLOT_BOWL = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "container/slot/bowl");
 
 	public static final int INDEX_MEAL = 6;
 	public static final int INDEX_CONTAINER = 7;
@@ -157,32 +160,32 @@ public class CookingPotMenu extends RecipeBookMenu
 	}
 
 
-	public int getResultSlotIndex() {
-		return 7;
-	}
-
-	public int getGridWidth() {
-		return 3;
-	}
-
-	public int getGridHeight() {
-		return 2;
-	}
-
-	public int getSize() {
-		return 7;
-	}
-
 	@Override
-	public PostPlaceAction handlePlacement(boolean useMaxItems, boolean allowDroppingItemsToClear, RecipeHolder<?> recipe, ServerLevel level, Inventory inventory) {
-		//TODO this shouldn't be null but I'm handling it later
-		//     worth referencing the implementation in AbstractCraftingMenu, i think.
-		return null;
+	@SuppressWarnings("unchecked")
+	public PostPlaceAction handlePlacement(boolean useMaxItems, boolean allowDroppingItemsToClear, RecipeHolder<?> recipe, ServerLevel level, Inventory playerInventory) {
+		List<Slot> inputSlots = this.slots.subList(0, INDEX_MEAL);
+		return ServerPlaceRecipe.placeRecipe(new ServerPlaceRecipe.CraftingMenuAccess<>()
+		{
+			@Override
+			public void fillCraftSlotsStackedContents(StackedItemContents contents) {
+				CookingPotMenu.this.fillCraftSlotsStackedContents(contents);
+			}
+
+			@Override
+			public void clearCraftingContent() {
+				inputSlots.forEach((slot) -> slot.set(ItemStack.EMPTY));
+			}
+
+			@Override
+			public boolean recipeMatches(RecipeHolder<CookingPotRecipe> holder) {
+				return holder.value().matches(new RecipeWrapper(inventory), level);
+			}
+		}, 3, 2, inputSlots, inputSlots, playerInventory, (RecipeHolder<CookingPotRecipe>) recipe, useMaxItems, allowDroppingItemsToClear);
 	}
 
 	@Override
 	public void fillCraftSlotsStackedContents(StackedItemContents helper) {
-		for (int i = 0; i < inventory.size(); i++) {
+		for (int i = 0; i < INDEX_MEAL; i++) {
 			helper.accountSimpleStack(inventory.getResource(i).toStack(inventory.getAmountAsInt(i)));
 		}
 	}

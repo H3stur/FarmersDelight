@@ -23,7 +23,7 @@ import javax.annotation.Nullable;
 public class RichSoilFarmlandBlock extends FarmlandBlock
 {
 	public RichSoilFarmlandBlock(Properties properties) {
-		super(properties);
+		super(ModBlocks.RICH_SOIL.get(), properties);
 	}
 
 	@Override
@@ -40,14 +40,21 @@ public class RichSoilFarmlandBlock extends FarmlandBlock
 		}
 	}
 
-	private static boolean isNearWater(LevelReader level, BlockPos pos) {
+	private static boolean isNearWater(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		for (BlockPos nearbyPos : BlockPos.betweenClosed(pos.offset(-4, 0, -4), pos.offset(4, 1, 4))) {
-			if (state.canBeHydrated(level, pos, level.getFluidState(nearbyPos), nearbyPos)) {
+			if (state.canBeHydrated(level, pos, level.getFluidState(nearbyPos))) {
 				return true;
 			}
 		}
 		return FarmlandWaterManager.hasBlockWaterTicket(level, pos);
+	}
+
+	/**
+	 * Rich Soil Farmland can't be trampled.
+	 */
+	@Override
+	public void turnToBaseBlock(@Nullable Entity entity, BlockState state, Level level, BlockPos pos) {
 	}
 
 	public static void turnToRichSoil(@Nullable Entity entity, BlockState state, Level level, BlockPos pos) {
