@@ -32,6 +32,7 @@ import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.block.RicePaniclesBlock;
 import vectorwing.farmersdelight.common.loot.modifier.AddItemModifier;
+import vectorwing.farmersdelight.common.loot.modifier.CropStatsModifier;
 import vectorwing.farmersdelight.common.loot.modifier.FDAddTableLootModifier;
 import vectorwing.farmersdelight.common.loot.modifier.PastrySlicingModifier;
 import vectorwing.farmersdelight.common.loot.modifier.ReplaceItemModifier;
@@ -92,6 +93,9 @@ public class LootModifiers extends GlobalLootModifierProvider
 			MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, ModTags.Items.KNIVES))
 				.and(hasSilkTouch().invert())
 		)),Items.PUMPKIN, ModItems.PUMPKIN_SLICE.get(), 4));
+
+		// Crop Stats
+		this.add("crop_stats", new CropStatsModifier(Optional.empty(), CropStatsModifier.PRIORITY));
 
 		// Pastry Slicing
 		this.add("slicing_apple_pie", this.pastrySlicing(items, ModItems.APPLE_PIE_SLICE.get(), ModBlocks.APPLE_PIE.get()));

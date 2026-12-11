@@ -10,15 +10,23 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.loading.DatagenModLoader;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.FoodValues;
+import vectorwing.farmersdelight.common.registry.ModDataComponents;
 
 import java.util.Optional;
 
 @EventBusSubscriber(modid = FarmersDelight.MODID)
 public class CommonModBusEvents
 {
+	@SubscribeEvent
+	public static void onRegisterTooltipAppenders(RegisterTooltipAppendersEvent event) {
+		event.registerComponentAppenderBeforeAll(ModDataComponents.CROP_STATS, (stack, context, display, player, flag, builder) ->
+			stack.addToTooltip(ModDataComponents.CROP_STATS.get(), context, display, builder, flag));
+	}
+
 	@SubscribeEvent
 	public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
 		if (DatagenModLoader.isRunningDataGen()) {

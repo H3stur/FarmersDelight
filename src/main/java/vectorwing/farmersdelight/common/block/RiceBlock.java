@@ -29,6 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.CommonHooks;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.registry.ModItems;
+import vectorwing.farmersdelight.common.world.PlantedCropStats;
 
 import javax.annotation.Nullable;
 
@@ -61,6 +62,7 @@ public class RiceBlock extends BushBlock implements BonemealableBlock, LiquidBlo
 						RicePaniclesBlock riceUpper = (RicePaniclesBlock) ModBlocks.RICE_CROP_PANICLES.get();
 						if (riceUpper.defaultBlockState().canSurvive(level, pos.above()) && level.isEmptyBlock(pos.above())) {
 							level.setBlockAndUpdate(pos.above(), riceUpper.defaultBlockState());
+							PlantedCropStats.spread(level, pos, pos.above());
 							CommonHooks.fireCropGrowPost(level, pos, state);
 						}
 					} else {
@@ -178,6 +180,7 @@ public class RiceBlock extends BushBlock implements BonemealableBlock, LiquidBlo
 				if (riceUpper.defaultBlockState().canSurvive(level, pos.above()) && level.isEmptyBlock(pos.above())) {
 					level.setBlockAndUpdate(pos, state.setValue(AGE, this.getMaxAge()));
 					level.setBlock(pos.above(), riceUpper.defaultBlockState().setValue(RicePaniclesBlock.RICE_AGE, remainingGrowth), 2);
+					PlantedCropStats.spread(level, pos, pos.above());
 				}
 			}
 		}

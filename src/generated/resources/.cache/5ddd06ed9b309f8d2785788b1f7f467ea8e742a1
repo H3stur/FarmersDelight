@@ -1,4 +1,4 @@
-// 26.3	2026-12-10T03:52:14.740406227	farmersdelight-global/Global Loot Modifiers : farmersdelight
+// 26.3	2026-12-11T03:33:00.058096127	farmersdelight-global/Global Loot Modifiers : farmersdelight
 ee0146be48884abea7f8587f0f6ad27234a31ee4 data/farmersdelight/loot_modifiers/add_loot_abandoned_mineshaft.json
 ec95c16d146af4e892240f1f716a2f77239db933 data/farmersdelight/loot_modifiers/add_loot_bastion_hoglin_stable.json
 740a2f49ab8a06a23415971c4b38230d17c35538 data/farmersdelight/loot_modifiers/add_loot_bastion_treasure.json
@@ -15,6 +15,7 @@ b024b304deef561809f60c3b393903050f0ccccb data/farmersdelight/loot_modifiers/add_
 590a441248186de5f2ee6ba514b243b918aae223 data/farmersdelight/loot_modifiers/add_loot_village_taiga_house.json
 4be9e8a9dd0b6b4ab31618cb41bfc90ebad1c70f data/farmersdelight/loot_modifiers/add_onion_to_illagers.json
 ba68a5341bf1b6b180a379758fe555a6439a355e data/farmersdelight/loot_modifiers/add_onion_to_zombies.json
+d5d453ce0142b36545f2dd8e79973a5b594d0634 data/farmersdelight/loot_modifiers/crop_stats.json
 cb05e5c8012f7056d77c4b48fc865e1a36fb1346 data/farmersdelight/loot_modifiers/scavenging_feather.json
 c75be25c8c1a1268d599b911cdfc19b6ed96f909 data/farmersdelight/loot_modifiers/scavenging_ham_from_hoglin.json
 c8ad83f7712e0d2475b7903267717851544ef6d3 data/farmersdelight/loot_modifiers/scavenging_ham_from_pig.json

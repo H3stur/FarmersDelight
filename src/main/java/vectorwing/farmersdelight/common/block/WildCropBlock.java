@@ -1,6 +1,7 @@
 package vectorwing.farmersdelight.common.block;
 
 import net.minecraft.world.level.block.BonemealSource;
+import vectorwing.farmersdelight.common.world.PlantedCropStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -65,6 +66,7 @@ public class WildCropBlock extends FlowerBlock implements BonemealableBlock
 	@Override
 	public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
 		int wildCropLimit = 10;
+		BlockPos parentPos = pos;
 
 		for (BlockPos nearbyPos : BlockPos.betweenClosed(pos.offset(-4, -1, -4), pos.offset(4, 1, 4))) {
 			if (level.getBlockState(nearbyPos).is(this)) {
@@ -87,6 +89,7 @@ public class WildCropBlock extends FlowerBlock implements BonemealableBlock
 
 		if (level.isEmptyBlock(randomPos) && state.canSurvive(level, randomPos)) {
 			level.setBlock(randomPos, state, 2);
+			PlantedCropStats.spread(level, parentPos, randomPos);
 		}
 	}
 }

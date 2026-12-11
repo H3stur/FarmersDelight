@@ -33,6 +33,7 @@ import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.registry.ModSounds;
 import vectorwing.farmersdelight.common.tag.ModTags;
+import vectorwing.farmersdelight.common.world.PlantedCropStats;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -66,7 +67,9 @@ public class TomatoBlock extends CropBlock
 		boolean isMature = age == getMaxAge();
 		if (isMature) {
 			int quantity = 1 + level.getRandom().nextInt(2);
-			popResource(level, pos, new ItemStack(ModItems.TOMATO.get(), quantity));
+			ItemStack tomatoes = new ItemStack(ModItems.TOMATO.get(), quantity);
+			PlantedCropStats.applyToDrop(level, pos, tomatoes);
+			popResource(level, pos, tomatoes);
 
 			if (level.getRandom().nextFloat() < 0.05) {
 				popResource(level, pos, new ItemStack(ModItems.ROTTEN_TOMATO.get()));
@@ -170,6 +173,7 @@ public class TomatoBlock extends CropBlock
 			}
 			if (vineHeight < 3) {
 				level.setBlockAndUpdate(posAbove, climbingState);
+				PlantedCropStats.spread(level, pos, posAbove);
 			}
 		}
 	}

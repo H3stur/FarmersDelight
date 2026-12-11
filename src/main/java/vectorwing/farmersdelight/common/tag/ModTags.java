@@ -30,6 +30,9 @@ public class ModTags
 		// Blocks which should drop a Cake Slice when sliced by a knife. Populated by all candle cakes by default.
 		public static final TagKey<Block> DROPS_CAKE_SLICE = modBlockTag("drops_cake_slice");
 
+		// Placed plants and fruits which have crop stats (growth, yield and robustness), and pass them to their drops.
+		public static final TagKey<Block> HAS_CROP_STATS = modBlockTag("has_crop_stats");
+
 		// Blocks which can transfer heat to cooking workstations, if directly above a heat source.
 		public static final TagKey<Block> HEAT_CONDUCTORS = modBlockTag("heat_conductors");
 

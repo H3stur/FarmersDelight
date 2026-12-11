@@ -12,6 +12,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import vectorwing.farmersdelight.FarmersDelight;
+import vectorwing.farmersdelight.common.item.component.CropStats;
 import vectorwing.farmersdelight.common.item.component.ItemStackWrapper;
 import vectorwing.farmersdelight.common.utility.RegistryUtils;
 
@@ -45,6 +46,11 @@ public class ModDataComponents
 
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SKILLET_FLIPPED = DATA_COMPONENTS.registerComponentType(
 			"skillet_flipped", (builder) -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).cacheEncoding()
+	);
+
+	// Seeds and Crops
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CropStats>> CROP_STATS = DATA_COMPONENTS.registerComponentType(
+			"crop_stats", (builder) -> builder.persistent(CropStats.CODEC).networkSynchronized(CropStats.STREAM_CODEC).cacheEncoding()
 	);
 
 	// Enchantment Effects

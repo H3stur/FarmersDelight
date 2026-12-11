@@ -24,6 +24,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
+import vectorwing.farmersdelight.common.world.PlantedCropStats;
 
 import javax.annotation.Nullable;
 
@@ -116,6 +117,8 @@ public class WildRiceBlock extends DoublePlantBlock implements SimpleWaterlogged
 
 	@Override
 	public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
-		popResource(level, pos, new ItemStack(this));
+		ItemStack wildRice = new ItemStack(this);
+		PlantedCropStats.applyToDrop(level, pos, wildRice);
+		popResource(level, pos, wildRice);
 	}
 }

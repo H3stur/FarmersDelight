@@ -330,6 +330,21 @@ public class BlockTags extends BlockTagsProvider
 			ModBlocks.WILD_TOMATOES.get(),
 			ModBlocks.WILD_ONIONS.get(),
 			ModBlocks.WILD_RICE.get()));
+		tag(ModTags.Blocks.HAS_CROP_STATS).addAll(keys(
+				Blocks.ATTACHED_MELON_STEM,
+				Blocks.ATTACHED_PUMPKIN_STEM,
+				Blocks.MELON,
+				Blocks.PUMPKIN,
+				Blocks.TORCHFLOWER,
+				Blocks.PITCHER_PLANT,
+				Blocks.NETHER_WART,
+				Blocks.COCOA,
+				Blocks.SWEET_BERRY_BUSH,
+				Blocks.CAVE_VINES,
+				Blocks.CAVE_VINES_PLANT,
+				ModBlocks.RICE_CROP.get()))
+			.addTag(net.minecraft.tags.BlockTags.CROPS)
+			.addTag(ModTags.Blocks.WILD_CROPS);
 		tag(ModTags.Blocks.CABINETS_WOODEN)
 			.addAll(keys(ModBlocks.OAK_CABINET.get()))
 			.addAll(keys(ModBlocks.SPRUCE_CABINET.get()))

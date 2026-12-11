@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.tag.ModTags;
+import vectorwing.farmersdelight.common.world.PlantedCropStats;
 
 // Renamed to TomatoBlock. This class will be removed in the next minor/major release.
 @Deprecated(forRemoval = true)
@@ -32,6 +33,7 @@ public class TomatoVineBlock extends TomatoBlock
 				}
 				if (vineHeight < 3) {
 					level.setBlockAndUpdate(posAbove, defaultBlockState().setValue(ROPELOGGED, true));
+					PlantedCropStats.spread(level, pos, posAbove);
 				}
 			}
 		}

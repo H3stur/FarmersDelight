@@ -4,8 +4,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.food.VillagerFood;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Compostable;
 import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
@@ -13,6 +15,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import vectorwing.farmersdelight.FarmersDelight;
+import vectorwing.farmersdelight.common.item.component.CropStats;
+import vectorwing.farmersdelight.common.registry.ModDataComponents;
 import vectorwing.farmersdelight.common.registry.ModFuelTimes;
 import vectorwing.farmersdelight.common.registry.ModItems;
 
@@ -20,6 +24,7 @@ import java.util.function.Supplier;
 
 /**
  * Fuel, compost and villager food values are item components as of 26.3, instead of data maps or hardcoded lists.
+ * Crop stats are also given to seeds and crops here, including vanilla ones.
  */
 @EventBusSubscriber(modid = FarmersDelight.MODID)
 public class DefaultComponentEvents
@@ -102,6 +107,42 @@ public class DefaultComponentEvents
 
 		villagerFood(event, 1, ModItems.CABBAGE, ModItems.TOMATO, ModItems.ONION);
 		villagerFood(event, 2, ModItems.RICE);
+
+		cropStats(event,
+			Items.WHEAT_SEEDS,
+			Items.WHEAT,
+			Items.BEETROOT_SEEDS,
+			Items.BEETROOT,
+			Items.CARROT,
+			Items.POTATO,
+			Items.MELON_SEEDS,
+			Items.MELON,
+			Items.MELON_SLICE,
+			Items.PUMPKIN_SEEDS,
+			Items.PUMPKIN,
+			Items.TORCHFLOWER_SEEDS,
+			Items.TORCHFLOWER,
+			Items.PITCHER_POD,
+			Items.PITCHER_PLANT,
+			Items.NETHER_WART,
+			Items.COCOA_BEANS,
+			Items.SWEET_BERRIES,
+			Items.GLOW_BERRIES,
+			ModItems.PUMPKIN_SLICE.get(),
+			ModItems.CABBAGE_SEEDS.get(),
+			ModItems.CABBAGE.get(),
+			ModItems.TOMATO_SEEDS.get(),
+			ModItems.TOMATO.get(),
+			ModItems.ONION.get(),
+			ModItems.RICE.get(),
+			ModItems.RICE_PANICLE.get(),
+			ModItems.WILD_CABBAGES.get(),
+			ModItems.WILD_ONIONS.get(),
+			ModItems.WILD_TOMATOES.get(),
+			ModItems.WILD_CARROTS.get(),
+			ModItems.WILD_POTATOES.get(),
+			ModItems.WILD_BEETROOTS.get(),
+			ModItems.WILD_RICE.get());
 	}
 
 	@SafeVarargs
@@ -125,6 +166,12 @@ public class DefaultComponentEvents
 		VillagerFood food = new VillagerFood(nutrition);
 		for (Supplier<? extends Item> item : items) {
 			event.modify(item.get(), (components, context, key) -> components.set(DataComponents.VILLAGER_FOOD, food));
+		}
+	}
+
+	private static void cropStats(ModifyDefaultComponentsEvent event, ItemLike... items) {
+		for (ItemLike item : items) {
+			event.modify(item, (components, context, key) -> components.set(ModDataComponents.CROP_STATS.get(), CropStats.DEFAULT));
 		}
 	}
 }

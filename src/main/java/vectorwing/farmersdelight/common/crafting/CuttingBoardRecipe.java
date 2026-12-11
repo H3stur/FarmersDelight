@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import vectorwing.farmersdelight.common.crafting.ingredient.ChanceResult;
+import vectorwing.farmersdelight.common.item.component.CropStats;
 import vectorwing.farmersdelight.common.registry.ModRecipeSerializers;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 
@@ -134,6 +135,7 @@ public class CuttingBoardRecipe implements Recipe<CuttingBoardRecipeInput>
 			if (!stack.isEmpty())
 				results.add(stack);
 		}
+		CropStats.passToResults(inventory.getItem(0), results);
 		return results;
 	}
 
