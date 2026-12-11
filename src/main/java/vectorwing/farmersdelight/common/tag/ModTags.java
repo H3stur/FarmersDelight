@@ -33,6 +33,9 @@ public class ModTags
 		// Placed plants and fruits which have crop stats (growth, yield and robustness), and pass them to their drops.
 		public static final TagKey<Block> HAS_CROP_STATS = modBlockTag("has_crop_stats");
 
+		// Plants and fruits found in nature. They have random crop stats, unless they were placed or grown from something else. They must be in HAS_CROP_STATS as well.
+		public static final TagKey<Block> HAS_RANDOM_CROP_STATS = modBlockTag("has_random_crop_stats");
+
 		// Blocks which can transfer heat to cooking workstations, if directly above a heat source.
 		public static final TagKey<Block> HEAT_CONDUCTORS = modBlockTag("heat_conductors");
 

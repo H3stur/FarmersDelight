@@ -10,6 +10,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -31,6 +32,14 @@ public record CropStats(int growth, int yield, int robustness) implements Toolti
 	public static final int MAX = 100;
 	public static final int DEFAULT_VALUE = 50;
 
+	// How fast plants grow at MIN and MAX growth, compared to usual. DEFAULT_VALUE is always the usual speed.
+	private static final float MIN_GROWTH_SPEED = 0.5F;
+	private static final float MAX_GROWTH_SPEED = 2.0F;
+
+	// The chance of losing a harvest at MIN yield, and of getting one more item at MAX yield. Neither happens at DEFAULT_VALUE.
+	private static final float MAX_HARVEST_LOSS_CHANCE = 0.5F;
+	private static final float MAX_EXTRA_HARVEST_CHANCE = 1.0F;
+
 	public static final CropStats DEFAULT = new CropStats(DEFAULT_VALUE, DEFAULT_VALUE, DEFAULT_VALUE);
 
 	public static final Codec<CropStats> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -50,6 +59,36 @@ public record CropStats(int growth, int yield, int robustness) implements Toolti
 		growth = Mth.clamp(growth, MIN, MAX);
 		yield = Mth.clamp(yield, MIN, MAX);
 		robustness = Mth.clamp(robustness, MIN, MAX);
+	}
+
+	/**
+	 * How fast the plant grows, compared to usual.
+	 */
+	public float growthSpeed() {
+		return growth < DEFAULT_VALUE
+				? Mth.map(growth, MIN, DEFAULT_VALUE, MIN_GROWTH_SPEED, 1.0F)
+				: Mth.map(growth, DEFAULT_VALUE, MAX, 1.0F, MAX_GROWTH_SPEED);
+	}
+
+	/**
+	 * The chance of a harvest being lost. Zero at DEFAULT_VALUE and above.
+	 */
+	public float harvestLossChance() {
+		return yield < DEFAULT_VALUE ? Mth.map(yield, MIN, DEFAULT_VALUE, MAX_HARVEST_LOSS_CHANCE, 0.0F) : 0.0F;
+	}
+
+	/**
+	 * The chance of a harvest having one more item. Zero at DEFAULT_VALUE and below.
+	 */
+	public float extraHarvestChance() {
+		return yield > DEFAULT_VALUE ? Mth.map(yield, DEFAULT_VALUE, MAX, 0.0F, MAX_EXTRA_HARVEST_CHANCE) : 0.0F;
+	}
+
+	/**
+	 * Rolls each stat separately, with every value from MIN to MAX being equally likely.
+	 */
+	public static CropStats random(RandomSource random) {
+		return new CropStats(random.nextIntBetweenInclusive(MIN, MAX), random.nextIntBetweenInclusive(MIN, MAX), random.nextIntBetweenInclusive(MIN, MAX));
 	}
 
 	@Override

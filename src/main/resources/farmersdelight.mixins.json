@@ -6,6 +6,7 @@
     "CampfireBaleMixin",
     "ClearCropStatsMixin",
     "CuttingBoardDispenserMixin",
+    "CropGrowthSpeedMixin",
     "NourishmentAlwaysEatMixin",
     "PlacePumpkinPieMixin",
     "PlantCropStatsMixin",

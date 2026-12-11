@@ -1,4 +1,4 @@
-// 26.3	2026-12-11T03:33:00.057032055	farmersdelight-global/Tags for minecraft:block mod id farmersdelight
+// 26.3	2026-12-11T03:50:34.488947137	farmersdelight-global/Tags for minecraft:block mod id farmersdelight
 1ba129ce39f820a673b8ed7d47d083a5252dd5e3 data/c/tags/block/fence_gates.json
 76c23603e65410291af111793aa931640128fae8 data/c/tags/block/fences.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/c/tags/block/mineable/knife.json
@@ -22,7 +22,8 @@ b1919af26385c8c277cbefc52e2d517cfa896190 data/c/tags/block/storage_blocks/rice_p
 a3e0620f099da33e71998eb0cb6aa2fd9e457a51 data/farmersdelight/tags/block/compost_activators.json
 17bf02f1662de477e421a897a9b1a092da3fd1b4 data/farmersdelight/tags/block/drops_cake_slice.json
 e0807dee5085dc45ed2c07737845f88270bc224e data/farmersdelight/tags/block/feasts.json
-eb0a2476e04bf43476f48e7a9dd6807b657f2a34 data/farmersdelight/tags/block/has_crop_stats.json
+f2d1397daf4d3bc8f248664a925492d5c0bb0c5e data/farmersdelight/tags/block/has_crop_stats.json
+aaec26e3875403e161b83a3bd739ac7da8f11de4 data/farmersdelight/tags/block/has_random_crop_stats.json
 bfaccff8e729039a0c1d0db4d359ded77f7c60c8 data/farmersdelight/tags/block/heat_conductors.json
 641a6e1f4ea5020a7d3d0ccd6b1642b3426c3455 data/farmersdelight/tags/block/heat_sources.json
 49978ea39eabccbf5b3035473d24e93adaf9aae9 data/farmersdelight/tags/block/mineable/knife.json

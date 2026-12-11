@@ -33,9 +33,12 @@ import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.registry.ModSounds;
 import vectorwing.farmersdelight.common.tag.ModTags;
+import vectorwing.farmersdelight.common.world.CropHarvest;
 import vectorwing.farmersdelight.common.world.PlantedCropStats;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 // TODO: Remove ropelogged state from TomatoBlock on 26.1.2.
@@ -68,8 +71,10 @@ public class TomatoBlock extends CropBlock
 		if (isMature) {
 			int quantity = 1 + level.getRandom().nextInt(2);
 			ItemStack tomatoes = new ItemStack(ModItems.TOMATO.get(), quantity);
-			PlantedCropStats.applyToDrop(level, pos, tomatoes);
-			popResource(level, pos, tomatoes);
+			PlantedCropStats.applyToDrop(level, pos, state, tomatoes);
+			List<ItemStack> harvest = new ArrayList<>(List.of(tomatoes));
+			CropHarvest.applyYield(level, pos, state, harvest);
+			harvest.forEach(stack -> popResource(level, pos, stack));
 
 			if (level.getRandom().nextFloat() < 0.05) {
 				popResource(level, pos, new ItemStack(ModItems.ROTTEN_TOMATO.get()));

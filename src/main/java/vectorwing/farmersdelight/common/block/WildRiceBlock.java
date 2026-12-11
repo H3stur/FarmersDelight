@@ -118,7 +118,7 @@ public class WildRiceBlock extends DoublePlantBlock implements SimpleWaterlogged
 	@Override
 	public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
 		ItemStack wildRice = new ItemStack(this);
-		PlantedCropStats.applyToDrop(level, pos, wildRice);
+		PlantedCropStats.applyToDrop(level, pos, state, wildRice);
 		popResource(level, pos, wildRice);
 	}
 }
